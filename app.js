@@ -445,9 +445,9 @@ const ecra = {
     ${falta.length ? '<button class="b" id="copia" data-a="copia" style="margin-top:20px">Copiar o que falta comprar</button>' : ''}`;
   },
   receitas() {
-    return `<div class="cab"><div><h1>Receitas</h1><p>Todas dizem o que é que o bebé pode comer delas.</p></div><div class="acoes"><button class="b p" id="gerar" data-a="gerar">Cozinhar com o que tenho</button><button class="b" id="nova" data-a="juntar">Juntar receita</button></div></div>
-    ${porVer().length ? `<div class="sug lar"><p><b>${porVer().length === 1 ? 'Uma receita por verificar' : porVer().length + ' receitas por verificar'} para o bebé.</b> Até lá servem para a família, mas a app não lhe dá nada delas.</p><button class="b c" id="ver-b" data-a="verTodas">Verificar</button></div>` : ''}
-    <div class="filtros"><input class="campo" type="search" id="q" data-i="q" placeholder="Procurar prato ou ingrediente" aria-label="Procurar" value="${esc(V.q)}"><div class="chips">${chipsCat(V.t, 'tipo', 't')}</div></div><div class="rec" id="lista-r">${listaR(V.q, V.t, 'ver')}</div>`;
+    return `<div class="cab"><div><h1>Receitas</h1><p>Todas dizem o que é que o bebé pode comer delas.</p></div><div class="acoes dupla"><button class="b p" id="gerar" data-a="gerar">Cozinhar com o que tenho</button><button class="b" id="nova" data-a="juntar">Juntar receita</button></div></div>
+    ${porVer().length ? `<div class="sug lar"><p><b>${porVer().length === 1 ? 'Uma receita por verificar' : porVer().length + ' receitas por verificar'} para o bebé.</b> ${porVer().length === 1 ? 'Até lá serve para a família, mas a app não lhe dá nada dela.' : 'Até lá servem para a família, mas a app não lhe dá nada delas.'}</p><button class="b c" id="ver-b" data-a="verTodas">Verificar</button></div>` : ''}
+    <div class="filtros"><input class="campo" type="search" id="q" data-i="q" placeholder="Procurar prato ou ingrediente" aria-label="Procurar" value="${esc(V.q)}"><div class="chips" id="chips-r">${chipsR()}</div></div><div id="lista-r">${seccoesR()}</div>`;
   },
   familia() {
     const f = fam(), b = f.bebe;
@@ -470,6 +470,20 @@ const abertos = new Set();
 const chipsAl = (sel = [], a, id) => Object.entries(ALERGENIOS).map(([k, n]) => `<button type="button" class="chip" id="${a}-${esc(id)}-${k}" data-a="${a}" data-id="${esc(id)}" data-k="${k}" aria-pressed="${(sel || []).includes(k)}">${n}</button>`).join('');
 const notaAl = a => a.al ? `<p class="nota"><b>Alergénio: ${min1(ALERGENIOS[a.al])}</b><span>Muito pouco da primeira vez, em casa e de dia. Fica por perto, não estreies mais nada nesse dia e espera 3 dias até ao próximo alergénio. Se o bebé tem eczema grave ou outra alergia, fala antes com o médico.</span></p>` : '';
 const botoesRes = (id, d) => Object.entries(RES).map(([k, n]) => `<button class="b ${k === 'gostou' ? 'c' : k === 'reacao' ? 'm' : ''}" data-a="regista" data-id="${id}" data-r="${k}" data-d="${d}">${n}</button>`).join('');
+// Página Receitas: uma secção por tipo de prato, pela ordem do dia. As sopas têm a sua, seja qual for o tipo.
+const SECR = { peq: 'Pequenos-almoços', sopa: 'Sopas', carne: 'Carne', aves: 'Aves', peixe: 'Peixe', veg: 'Vegetariano', outro: 'Outros' };
+const RELOGIO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+const secR = r => cat(r) !== 'peq' && eSopa(r) ? 'sopa' : cat(r);
+const chipsR = () => { const ha = new Set(receitas().flatMap(r => [cat(r), secR(r)])); return [['', 'Todas'], ...Object.entries(SECR).filter(([k]) => ha.has(k) || V.t === k)].map(([k, n]) => `<button class="chip ${k ? 'e-' + k : ''}" id="t-${k}" data-a="tipo" data-t="${k}" aria-pressed="${V.t === k}">${k ? '<span class="cor"></span>' : ''}${n}</button>`).join(''); };
+function cartaoR(r, sec) {
+  const c = cat(r), cf = conflitos(r);
+  return `<li><button class="cr c-${c}" id="cr-${esc(r.id)}" data-a="ver" data-id="${esc(r.id)}">${sec === c ? '' : etiq(c)}<b>${esc(r.n)}</b>${r.minha && !r.bb ? '<span class="pver">Por verificar para o bebé</span>' : ''}${cf.length ? `<span class="mau">Não serve, ${esc(cf.join('; '))}</span>` : ''}<span class="crp">${r.min ? `<span>${RELOGIO}${esc(r.min)} min</span>` : ''}${r.minha ? '<span>Tua</span>' : ''}${media(r.id)}</span></button></li>`;
+}
+function seccoesR() {
+  const x = semAc(V.q.trim()), l = receitas().filter(r => (!V.t || cat(r) === V.t || secR(r) === V.t) && (!x || semAc(r.n + ' ' + r.ing.map(i => i[0]).join(' ')).includes(x)));
+  if (!l.length) return `<div class="sug vazioR" role="status"><p><b>Nenhuma receita${V.t ? ` em ${SECR[V.t]}` : ''}${x ? ` com "${esc(V.q.trim())}"` : ''}.</b> Procura outro prato ou ingrediente, ou junta uma receita tua.</p><button class="b" id="limpa-r" data-a="limpaR">Ver todas as receitas</button></div>`;
+  return Object.entries(SECR).map(([k, n]) => { const g = l.filter(r => secR(r) === k).sort((a, b) => !!conflitos(a).length - !!conflitos(b).length); return g.length ? `<section class="secr" aria-labelledby="sr-${k}"><h2 id="sr-${k}"><span class="sic e-${k}">${icone(k)}</span>${n} <small>${g.length}<span class="so-leitor"> ${g.length === 1 ? 'receita' : 'receitas'}</span></small></h2><ul>${g.map(r => cartaoR(r, k)).join('')}</ul></section>` : ''; }).join('');
+}
 function listaR(q, t, acao, extra = '') {
   const pq = F?.arg.m === 'peq';
   const x = semAc(q), l = receitas().filter(r => (acao !== 'poe' || (r.t === 'peq') === pq) && (!t || cat(r) === t) && (!x || semAc(r.n + ' ' + r.ing.map(i => i[0]).join(' ')).includes(x)));
@@ -588,12 +602,12 @@ function desenha() {
   if (modo === 'espera') return;
   solta();
   adiado = false; const f = document.activeElement?.id, rasc = $('#novo-item')?.value;
-  const pos = V.fitaIni ? {} : Object.fromEntries(['chips-h', 'lista-h'].map(i => [i, document.getElementById(i)?.scrollLeft || 0])); V.fitaIni = 0;
+  const pos = V.fitaIni ? {} : Object.fromEntries(['chips-h', 'lista-h', 'chips-r'].map(i => [i, document.getElementById(i)?.scrollLeft || 0])); V.fitaIni = 0;
   $('#main').innerHTML = ecra[V.v]();
   document.body.dataset.v = V.v;
   // A faixa e os filtros ficam onde estavam, com o filtro escolhido sempre à vista
   for (const [i, x] of Object.entries(pos)) { const e = document.getElementById(i); if (e) e.scrollLeft = x; }
-  const ch = $('#chips-h'), at = ch && $('[aria-pressed=true]', ch); if (at) { const a = at.getBoundingClientRect(), c = ch.getBoundingClientRect(); if (a.left < c.left || a.right > c.right) ch.scrollLeft += a.left - c.left - 40; }
+  const ch = $('#chips-h, #chips-r'), at = ch && $('[aria-pressed=true]', ch); if (at) { const a = at.getBoundingClientRect(), c = ch.getBoundingClientRect(); if (a.left < c.left || a.right > c.right) ch.scrollLeft += a.left - c.left - 40; }
   document.querySelectorAll('#nav a').forEach(a => a.dataset.v === V.v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (rasc && $('#novo-item')) $('#novo-item').value = rasc;
   if (f && !$('#folha').open) document.getElementById(f)?.focus({ preventScroll: true });
@@ -681,7 +695,7 @@ const acoes = {
   lado: (x, b) => { so(b); mostraV(); }, lado1: (x, b) => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); mostraV(); },
   confirma: () => { const { r, ld, bf, mix, al, x } = estadoV(), a = S.recipes[r.id], n = { ...a, bb: x.serve ? 'sim' : 'nao', bf, mix, ver: ld, al, nota: $('#vn').value.trim().slice(0, 600), aviso: x.aviso || '', soSal: !!x.soSal, porque: x.porque || '' }; if (!grava('recipes', r.id, n)) return; if (seguinte()) desenha(); toast(`${r.n}: ${x.serve ? 'serve para o bebé.' : 'só para a família.'}`); },
   depois: () => { if (seguinte()) desenha(); },
-  tipo: x => { V.t = x.t; desenha(); }, nova: () => abre('nova'), edita: x => abre('nova', { id: x.id }),
+  tipo: x => { V.t = x.t; desenha(); }, limpaR: () => { V.q = V.t = ''; desenha(); $('#q').focus(); }, nova: () => abre('nova'), edita: x => abre('nova', { id: x.id }),
   apagareceita: x => { const a = S.recipes[x.id], n = Object.entries(S.notas).filter(([, y]) => y.r === x.id); if (grava('recipes', x.id, null)) { n.forEach(([k]) => grava('notas', k, null)); fecha(); desenha(); toast('Receita apagada.', () => { grava('recipes', x.id, a); n.forEach(([k, y]) => grava('notas', k, y)); desenha(); }); } },
   alergia: x => { gravaFam(f => { const p = f.pessoas.find(p => p.id === x.id), l = new Set(p.al || []); l.has(x.k) ? l.delete(x.k) : l.add(x.k); p.al = [...l]; }); desenha(); },
   maispessoa: () => { gravaFam(f => f.pessoas.push({ id: uid(), n: 'Nova pessoa', t: 'crianca', dose: .75, al: [] })); desenha(); },
@@ -693,7 +707,7 @@ const acoes = {
   copia: async () => { const l = compras().filter(i => !i.f && !i.t), t = Object.entries(NOMESEC).map(([c, n]) => { const x = l.filter(i => i.c === c); return x.length ? n + '\n' + x.map(i => '- ' + i.n + (i.q ? ', ' + qt(i.q, i.u) : '')).join('\n') : ''; }).filter(Boolean).join('\n\n'); try { await navigator.clipboard.writeText(t); toast('Lista copiada. Cola-a numa mensagem.'); } catch { toast('O navegador não deixou copiar.'); } }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.closest('label')) e.preventDefault(); acoes[b.dataset.a]?.({ ...b.dataset }, b); });
-document.addEventListener('input', e => { const t = e.target; if (t.dataset.i === 'q') { V.q = t.value; $('#lista-r').innerHTML = listaR(V.q, V.t, 'ver'); } if (t.dataset.i === 'fq') filtraF(t.value); if (t.dataset.i === 'gq') $('#glista').innerHTML = listaG(t.value); if (t.dataset.i === 'hq') { V.hq = t.value; $('#lista-h').innerHTML = cartoes(V.hq, V.hc || ''); $('#lista-h').scrollLeft = 0; } });
+document.addEventListener('input', e => { const t = e.target; if (t.dataset.i === 'q') { V.q = t.value; $('#lista-r').innerHTML = seccoesR(); } if (t.dataset.i === 'fq') filtraF(t.value); if (t.dataset.i === 'gq') $('#glista').innerHTML = listaG(t.value); if (t.dataset.i === 'hq') { V.hq = t.value; $('#lista-h').innerHTML = cartoes(V.hq, V.hc || ''); $('#lista-h').scrollLeft = 0; } });
 document.addEventListener('change', e => {
   const t = e.target, x = t.dataset, v = t.type === 'checkbox' ? t.checked : t.value;
   if (x.c === 'risca') { const a = S.shop[x.k]; grava('shop', x.k, a?.man ? { ...a, f: v } : a && 't' in a ? { ...a, f: v } : v ? { s: chaveL(), f: true } : null); desenha(); }

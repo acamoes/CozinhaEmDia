@@ -126,6 +126,7 @@ const ICONES = {
   aves: '<path d="M20 8.500C20 5 17 3 14 4c-4 1-6 5-5 9 4 1.5 11 1 11-4.500zM9.2 13l-3.4 3.400M5.8 16.400a1.9 1.9 0 1 0-1.9 2 1.9 1.9 0 1 0 2.9 1.5 1.9 1.9 0 0 0 .6-2.3"/>',
   veg: '<path d="M5 19C3.5 9.5 9.5 4 20 4c.5 10.5-5 16.5-15 15zM4 21c2-5 5-8 10-11"/>',
   peq: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.500h2a2 2 0 0 1 0 5h-2.300M8 6V3.500M12 6V3.5"/>',
+  sopa: '<path d="M3 11h18a9 9 0 0 1-5.5 8.3h-7A9 9 0 0 1 3 11zM9 7.5c-1.2-1.5 1.2-2.5 0-4M14 7.5c-1.2-1.5 1.2-2.5 0-4"/>',
   outro: '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 6V3M15 6V3"/>'
 };
 const SECCOES = { fl: 'Frutas e legumes', ta: 'Talho', pe: 'Peixaria', fr: 'Frescos', me: 'Mercearia', pa: 'Padaria', co: 'Congelados', de: 'Despensa (confirma se tens)', ou: 'Outros' };
