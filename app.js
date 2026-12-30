@@ -380,14 +380,16 @@ function doDia(d) {
     return { m, r, sim: sim.every(a => ['cebola', 'alho-frances'].includes(a)) ? [] : sim, tarde, pro };
   });
 }
+// Uma etiqueta por ingrediente do prato do bebé; o que se estreia nesse dia vem primeiro, e diz se é alergénio
+const etiqsB = (l, novos = []) => `<span class="igs">${[...new Set([...novos, ...l])].map(a => novos.includes(a) ? `<span class="ig n ${A[a].al ? 'al' : ''}">Novo: ${esc(curtoA(a))}${A[a].al ? ' (alergénio)' : ''}</span>` : `<span class="ig">${esc(mai1(nPr(a)))}</span>`).join('')}</span>`;
 const novosB = d => { const e = ementa(d); return e ? e.novos : []; };
 function celBebe(d, ms = NL) {
   if (semData()) {
     const l = doDia(d), x = l.find(y => y.sim.length);
-    return `<button class="cel bebeC ${x ? '' : 'nada'}" id="b-${d}" style="${lin(ms, 'bebe')}" data-a="servir" data-d="${d}"><small>Bebé</small><span class="ic">${x ? icone('outro') : ''}</span>${x ? `<b>${esc(mai1(lig(x.sim.map(nPr))))}</b>` : `<span>${l.length ? 'Só para a família' : 'Sem prato'}</span>`}</button>`;
+    return `<button class="cel bebeC ${x ? '' : 'nada'}" id="b-${d}" style="${lin(ms, 'bebe')}" data-a="servir" data-d="${d}"><small>Bebé</small><span class="ic">${x ? icone('outro') : ''}</span>${x ? etiqsB(x.sim) : `<span>${l.length ? 'Só para a família' : 'Sem prato'}</span>`}</button>`;
   }
-  const e = ementa(d), reg = bebe().ps.some(t => t.d === d), n = e?.novos || [], nada = !e || (!n.length && !e.alm.length && !reg);
-  return `<button class="cel bebeC ${nada ? 'nada' : ''}" id="b-${d}" style="${lin(ms, 'bebe')}" data-a="servir" data-d="${d}"><small>Bebé</small><span class="ic">${nada ? '' : n.length ? 'Novo' : icone('outro')}</span>${nada ? `<span>${d < hoje() ? 'Sem registos' : 'Só leite'}</span>` : `<b>${n.length ? 'Novo: ' + esc(lig(n.map(curtoA))) : 'Prato da família'}</b>`}</button>`;
+  const e = ementa(d), reg = bebe().ps.filter(t => t.d === d).map(t => t.a), n = e?.novos || [], nada = !e || (!n.length && !e.alm.length && !reg.length);
+  return `<button class="cel bebeC ${nada ? 'nada' : ''} ${n.some(a => A[a].al) ? 'al' : ''}" id="b-${d}" style="${lin(ms, 'bebe')}" data-a="servir" data-d="${d}"><small>Bebé</small><span class="ic">${nada ? '' : n.length ? 'Novo' : icone('outro')}</span>${nada ? `<span>${d < hoje() ? 'Sem registos' : 'Só leite'}</span>` : etiqsB([...e.alm, ...reg], n)}</button>`;
 }
 const classeD = d => `${d === hoje() ? 'hoje' : ''} ${d < hoje() ? 'foi' : ''}`;
 // No telemóvel vê-se um dia de cada vez por extenso, por baixo dos sete dias
@@ -405,7 +407,7 @@ function calMes(dias) {
   return `<div class="cal mes" id="cal">${SEMANA.map(n => `<div class="cs"><abbr title="${n}">${n}</abbr></div>`).join('')}${dias.map(d => {
     const cl = `${classeD(d)} ${d.slice(0, 7) === V.mes ? '' : 'fora'}`, n = novosB(d);
     if (atual && mais(seg(d), 6) < hoje()) { const ps = NL.map(m => plano1(d, m)).filter(Boolean); return `<button class="dm enc ${cl}" id="m-${d}" data-a="dia" data-d="${d}" aria-label="Ver ${nomeD(d)}, ${curta(d)}${ps.length ? ', ' + esc(lig(ps.map(nomeP))) : ''}"><b>${de(d).getDate()}</b>${ps.map(p => `<i class="c-${cat(receita(p.r)) || 'outro'}"></i>`).join('')}</button>`; }
-    return `<div class="dm ${cl}" role="group" aria-label="${nomeD(d)}, ${curta(d)}"><button class="num" id="m-${d}" data-a="dia" data-d="${d}" aria-label="Ver ${nomeD(d)}, ${curta(d)}"><b>${de(d).getDate()}</b>${n.length ? `<span class="nb">${esc(n.length > 1 ? n.length + ' novos' : curtoA(n[0]))}</span>` : ''}</button>${NL.map(m => cel(d, m, 'dia')).join('')}</div>`; }).join('')}</div>`;
+    return `<div class="dm ${cl}" role="group" aria-label="${nomeD(d)}, ${curta(d)}"><button class="num" id="m-${d}" data-a="dia" data-d="${d}" aria-label="Ver ${nomeD(d)}, ${curta(d)}"><b>${de(d).getDate()}</b>${n.length ? `<span class="nb ${n.some(a => A[a].al) ? 'al' : ''}">${esc(n.length > 1 ? n.length + ' novos' : curtoA(n[0]))}</span>` : ''}</button>${NL.map(m => cel(d, m, 'dia')).join('')}</div>`; }).join('')}</div>`;
 }
 const ecra = {
   semana() {
