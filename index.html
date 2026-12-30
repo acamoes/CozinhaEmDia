@@ -9,12 +9,13 @@
 <link rel="icon" type="image/png" sizes="512x512" href="img/icone-512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="img/icone-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="estilo.css">
+<!-- Mudar o ?v= em todas as linhas a cada versão, para o navegador não misturar ficheiros antigos com novos. -->
+<link rel="stylesheet" href="estilo.css?v=20261230d">
 </head>
 <body>
 <header class="topo">
   <div class="dentro">
-    <a class="marca" href="#semana"><img src="img/logo.png" alt="" width="56" height="56">Cozinha em Dia</a>
+    <a class="marca" href="#semana"><img src="img/logotipo.png" alt="" width="61" height="56"><span>Cozinha em Dia</span></a>
     <nav id="nav" aria-label="Secções">
       <a href="#semana" data-v="semana"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Calendário</a>
       <a href="#bebe" data-v="bebe"><svg viewBox="0 0 24 24"><path d="M14 10c3-3 6-2 7-1-1 5-5 8-10 8M3 12h10a5 5 0 0 1-10 0zM8 17v3"/></svg>Bebé</a>
@@ -29,8 +30,8 @@
 <main id="main"><p class="carregar"><img src="img/icone-180.png" alt="" width="132" height="132">A abrir o plano da família…</p></main>
 <dialog id="folha" aria-labelledby="folha-t"></dialog>
 <div id="toast" role="status" aria-live="polite" hidden><span></span><button type="button">Anular</button></div>
-<script src="dados.js"></script>
-<script src="analise.js"></script>
-<script src="app.js"></script>
+<script src="dados.js?v=20261230d"></script>
+<script src="analise.js?v=20261230d"></script>
+<script src="app.js?v=20261230d"></script>
 </body>
 </html>

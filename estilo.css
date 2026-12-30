@@ -4,7 +4,7 @@
 --bebe:light-dark(#fff3bf,#3b2f0a);--cen:light-dark(#775000,#ffd95a);--amarelo:light-dark(#fcc81c,#ffd95a);--foco:light-dark(#b07800,#ffd95a);--mau:light-dark(#b3142a,#ff8b98);--bom:light-dark(#1f7a3f,#7fd79a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:88px}
+html{scroll-padding-top:92px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.marca,.idade{font-family:Gabarito,Figtree,system-ui,sans-serif;line-height:1.1;margin:0}
 h1{font-size:clamp(30px,5vw,44px)}h2{font-size:26px}h3{font-size:19px}p{margin:0}
@@ -12,13 +12,13 @@ a{color:var(--acao)}button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 .dentro,main{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
 .topo{background:var(--roxo);color:#fff;position:sticky;top:0;z-index:5}
-.topo .dentro{display:flex;align-items:center;gap:20px;min-height:68px}
-.marca{display:flex;align-items:center;gap:11px;min-height:44px;color:#fff;text-decoration:none;font-size:22px;font-weight:700;white-space:nowrap}.marca img{flex:none;border-radius:12px}
+.topo .dentro{display:flex;align-items:center;gap:20px;min-height:72px}
+.marca{display:flex;align-items:center;gap:11px;min-height:44px;color:#fff;text-decoration:none;font-size:22px;font-weight:700;white-space:nowrap}.marca img{display:block;flex:none;height:56px;width:auto}
 nav{display:flex;gap:4px;margin-left:auto}
 nav a{display:flex;align-items:center;gap:7px;color:#fff;text-decoration:none;padding:0 12px;min-height:44px;border-radius:10px;font-weight:500}
 nav a[aria-current]{background:#ffd95a;color:#5e2a91}
 nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-@media(min-width:761px) and (max-width:920px){.topo .dentro{gap:12px}.marca{font-size:19px;gap:8px}.marca img{width:48px;height:48px}nav{gap:0}nav a{gap:5px;padding-inline:8px}}
+@media(min-width:761px) and (max-width:920px){.topo .dentro{gap:12px}.marca{font-size:19px;gap:8px}.marca img{height:48px}nav{gap:0}nav a{gap:5px;padding-inline:8px}}
 .partilha{--claude-color:#fff;--claude-background:transparent}
 .aviso{background:var(--bebe);padding:6px max(16px,3vw);text-align:center;font-size:15px}
 main{padding-block:28px 96px}
@@ -241,7 +241,7 @@ dialog::backdrop{background:#180a2899}
  .aberta .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rt svg{width:24px;height:24px}.rt{gap:6px;padding-left:9px}.rc>b{font-size:16px;padding-inline:10px}.rc>small{padding-inline:10px}
  nav{position:fixed;inset:auto 0 0;background:var(--roxo);justify-content:space-around;padding:6px 6px max(6px,env(safe-area-inset-bottom,0px));gap:2px;z-index:6}
  nav a{flex:1;flex-direction:column;gap:2px;font-size:13px;padding:5px 2px;justify-content:center}
- .topo .dentro{min-height:56px}.marca img{width:48px;height:48px}.partilha{margin-left:auto}
+ .topo .dentro{min-height:62px}.marca img{height:48px}.partilha{margin-left:auto}
  #toast{bottom:88px}main{padding-top:20px}[data-v=semana] main{padding-top:10px;padding-bottom:76px}
  .bebetopo,.dois{grid-template-columns:minmax(0,1fr)}
  .lista>li{grid-template-columns:minmax(0,1fr)}.hist>li{grid-template-columns:5em minmax(0,1fr) auto}
@@ -251,7 +251,7 @@ dialog::backdrop{background:#180a2899}
  .dia{grid-template-columns:58px minmax(0,1fr)}.data b{font-size:24px}
  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0}
 }
-[data-v=semana] #toast{top:76px;bottom:auto}
+[data-v=semana] #toast{top:80px;bottom:auto}
 @media(max-width:760px) and (max-height:720px){.fita .rc>small:not(.mau){display:none}}
 @media(max-height:520px){.fita{position:static}}
 @media(prefers-reduced-motion:reduce){.fita{transition:none}}
