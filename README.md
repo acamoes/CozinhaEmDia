@@ -1,0 +1,18 @@
+# Cozinha em Dia
+
+App em português para planear as refeições da semana e, ao lado de cada dia, a introdução alimentar de um bebé.
+
+- Calendário de segunda a domingo: arrasta receitas para os dias, com o rato ou com o dedo.
+- Etiquetas por tipo de prato: carne a laranja, peixe a azul, aves a amarelo e vegetariano a verde.
+- Prato do bebé feito a partir do prato da família, com um alergénio de cada vez.
+- Lista de compras com quantidades e o botão "Já tenho".
+
+## Usar
+
+São quatro ficheiros, sem compilação: `index.html`, `estilo.css`, `dados.js` (alimentos, regras e receitas) e `app.js`. Abre `index.html` num navegador ou serve a pasta com o GitHub Pages.
+
+Fora do claude.ai, os dados ficam guardados só no navegador de cada aparelho. Em Família, "Copiar os dados" e "Colar dados de outro aparelho" passam-nos de um para outro.
+
+## Aviso
+
+As fontes estão listadas no ecrã Bebé. A app não substitui o pediatra.
