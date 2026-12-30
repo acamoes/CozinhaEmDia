@@ -72,11 +72,17 @@ main{padding-block:28px 96px}
 .per{display:flex;align-items:center;gap:10px;flex:0 1 auto}.modo{margin-left:auto}.per h1{font-size:clamp(23px,3.6vw,34px);min-width:7.6em;text-align:center}.per h1 span{color:var(--suave);font-weight:500}
 .modo{display:flex;background:var(--painel);border-radius:12px;padding:4px}.modo button{border:0;background:none;border-radius:9px;min-height:40px;padding:0 18px;font-weight:600;cursor:pointer;color:var(--suave)}.modo [aria-pressed=true]{background:var(--acao);color:var(--sobre)}
 .faixa{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:10px;min-height:44px}.faixa p{flex:1 1 280px}.faixa>div{display:flex;flex-wrap:wrap;gap:8px}.faixa .b{padding-inline:13px}a.b{display:inline-block;text-decoration:none;line-height:25px}.trac{display:inline-block;width:20px;height:14px;border:2px dashed var(--acao);border-radius:4px;margin-right:9px;vertical-align:-1px}
-#zoom{flex:none;display:flex;align-items:center;gap:7px;padding-inline:12px}#zoom svg,.puxa svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-@media(max-width:1140px){#zoom span{display:none}}
+#recs-b svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.rcab #recs-b{flex:none;display:grid;place-items:center}
+/* receitas minimizadas: uma barra fina, e o calendário ocupa o resto da altura */
+.fita.fechada{padding:0}.abre-r{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 4px;border:0;background:none;cursor:pointer;text-align:left}.abre-r b{font:700 20px/1 Gabarito,sans-serif}.abre-r span{display:flex;align-items:center;gap:6px;color:var(--acao);font-weight:600}.abre-r:hover span{text-decoration:underline;text-underline-offset:3px}
+@media(min-width:761px){
+ body.sem-r{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}.sem-r main{flex:1;width:100%;display:flex;flex-direction:column;padding-bottom:0}.sem-r .calw:not(.flutua){flex:1;display:grid}.sem-r .calw:not(.flutua) .tabu{display:grid}
+ .sem-r .cal:not(.mes){grid-template-rows:auto repeat(var(--n),minmax(min-content,1fr)) minmax(min-content,.8fr)}
+ .sem-r .calw:not(.flutua) .cal:not(.mes) .cel b{font-size:clamp(14.5px,min(1.2vw,2vh),19px)}
+}
 /* receitas: faixa presa ao fundo do ecrã até chegar ao seu lugar, ou todas abertas */
 .recs{margin-top:16px;background:var(--bg)}.recs>.rcab>h2{margin:0;font-size:22px}
-.rcab{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:8px}.rcab .campo{flex:0 1 200px;min-height:44px}.rcab .chips{flex:1 1 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}.rcab .chip{flex:none;padding-inline:12px}.rcab #todas{flex:none}
+.rcab{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}.rcab .campo{flex:0 1 150px;min-height:44px}.rcab .chips{flex:1 1 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}.rcab .chip{flex:none;padding-inline:12px}.rcab #todas{flex:none}
 .fita{position:sticky;bottom:0;z-index:3;border-top:1.5px solid var(--linha);padding:8px 0 8px;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .fitaw{position:relative}.aberta .seta{display:none}
 .fita .cartoes{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:52px}.cartoes::-webkit-scrollbar,.rcab .chips::-webkit-scrollbar{display:none}
@@ -222,8 +228,6 @@ dialog::backdrop{background:#180a2899}
  .barra{flex-wrap:nowrap;gap:8px}.per{flex:1;gap:2px;justify-content:space-between}.per h1{min-width:0;font-size:clamp(16px,4.7vw,20px);white-space:nowrap}.per .b.i{width:40px;flex:none;border-color:transparent;background:var(--painel)}.modo{padding:3px;flex:none}.modo button{padding:0 9px;font-size:15px}
  .faixa{gap:6px 10px}.faixa .b{padding-inline:11px}.faixa .b.t{padding-inline:4px}.faixa>div{gap:8px 6px}.faixa p{flex:1 1 170px;font-size:15px;line-height:1.35}
  .aviso{padding-block:5px;font-size:14px}
- .barra{position:relative}#zoom{position:absolute;right:0;top:calc(100% + 6px);width:44px;padding:0;justify-content:center;border-color:transparent;background:var(--painel)}
- .faixa.sug-f p{flex-basis:100%;min-height:40px;padding-right:52px;display:flex;align-items:center}.faixa:not(.sug-f){padding-right:52px}
  /* os sete dias: a cor e o desenho de cada prato, com o nome da refeição por cima da linha */
  .cal:not(.mes){gap:3px 4px}.cal:not(.mes) .cel{grid-row:calc(var(--r)*2 + 1)}
  .rot{display:contents}.rot span{grid-column:1/-1;grid-row:calc(var(--r)*2);font-size:13px;line-height:1.2;color:var(--suave);font-weight:600;margin-top:3px}.rot span:first-child{display:none}
@@ -245,7 +249,8 @@ dialog::backdrop{background:#180a2899}
  .dupla{width:100%;flex-wrap:nowrap}.dupla .b{flex:1 1 auto;padding-inline:8px;font-size:15px}
  .secr{margin-top:34px}.secr h2{margin-bottom:12px;font-size:24px}.secr ul{gap:10px}.cr{min-height:0;padding:13px 14px 11px;gap:6px}
  .filtros{display:grid;gap:12px}.filtros .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(16px,3vw));padding-inline:max(16px,3vw);scrollbar-width:none}.filtros .chip{flex:none}
- .fita{bottom:calc(61px + env(safe-area-inset-bottom,0px));margin-inline:calc(-1*max(16px,3vw));padding:9px 0 8px;box-shadow:0 -8px 18px #180a2814}.fita .rcab{margin:0 0 8px;padding-inline:max(16px,3vw);flex-wrap:nowrap;gap:10px}.fita .rcab h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.fita .rcab .campo,.seta{display:none}.fita .cartoes{margin:0;padding-inline:max(16px,3vw);scroll-padding-inline:16px;gap:8px}.fita .rc>b{font-size:15.5px}.fita .chip,.fita #todas{min-height:40px;padding-block:4px}
+ .fita{bottom:calc(61px + env(safe-area-inset-bottom,0px));margin-inline:calc(-1*max(16px,3vw));padding:9px 0 8px;box-shadow:0 -8px 18px #180a2814}.fita .rcab{margin:0 0 8px;padding-inline:max(16px,3vw);flex-wrap:nowrap;gap:8px}.fita .rcab #recs-b{width:40px;min-height:40px}.fita #todas{padding-inline:11px}.abre-r{padding-inline:max(16px,3vw)}.fita .rcab h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.fita .rcab .campo,.seta{display:none}.fita .cartoes{margin:0;padding-inline:max(16px,3vw);scroll-padding-inline:16px;gap:8px}.fita .rc>b{font-size:15.5px}.fita .chip,.fita #todas{min-height:40px;padding-block:4px}
+ .sem-r{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}.sem-r main#main{flex:1;width:100%;display:flex;flex-direction:column;padding-bottom:calc(61px + env(safe-area-inset-bottom,0px))}.sem-r .recs{margin-top:auto}.sem-r .legenda.so-tel{margin-bottom:12px}
  .aberta .rcab .campo{flex:1 1 100%;order:3}.aberta .rcab .chips{flex:1 1 100%;order:4}.aberta .rcab h2{flex:1}
  .aberta .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rt svg{width:24px;height:24px}.rt{gap:6px;padding-left:9px}.rc>b{font-size:16px;padding-inline:10px}.rc>small{padding-inline:10px}
  nav{position:fixed;inset:auto 0 0;background:var(--cab);box-shadow:0 -1.5px var(--cabl);justify-content:space-around;padding:6px 6px max(6px,env(safe-area-inset-bottom,0px));gap:2px;z-index:6}
@@ -266,46 +271,3 @@ dialog::backdrop{background:#180a2899}
 @media(max-height:520px){.fita{position:static}}
 @media(prefers-reduced-motion:reduce){.fita{transition:none}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:sobe .18s ease-out}@keyframes sobe{from{transform:translateY(16px);opacity:.5}}}
-/* maximizado: só o calendário, a encher a janela, com as receitas recolhidas numa barra */
-body.max{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
-.max .topo,.max .faixa,.max .barra .legenda,.max main>.legenda,.max main>.diad{display:none!important}
-.max main#main{flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:6px 8px 0;display:flex;flex-direction:column;position:relative;overflow:hidden}
-.max .barra{flex:none;flex-wrap:nowrap;margin-bottom:6px;gap:12px}.max .per h1{font-size:24px;min-width:0;padding-inline:4px;white-space:nowrap}
-.max .calw{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}.max .tabu{height:100%}.max .alvo{position:fixed;top:auto;bottom:4px;left:8px;right:8px;z-index:45;margin:0}
-.max #cal{height:100%;--sem:minmax(min-content,1fr)}
-.max #cal:not(.mes){grid-template-rows:auto repeat(var(--n),minmax(min-content,1fr)) minmax(min-content,.7fr)}
-.max #cal.mes{grid-template-rows:auto var(--linhas)}
-.max .recs{flex:none;margin:6px -8px 0;position:static;padding:8px;box-shadow:none}.max .recs.fechada{padding:0}.max .fechada>:not(.puxa){display:none}.max .fita .rcab{padding:0}.max .fita .rcab h2{font-size:20px}
-.puxa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border:0;background:var(--painel);color:var(--acao);font-weight:600;cursor:pointer;padding-bottom:env(safe-area-inset-bottom,0px)}.puxa:hover{text-decoration:underline;text-underline-offset:3px}.puxa:focus-visible{outline-offset:-3px}
-[data-v=semana].max #toast{top:6px}
-/* a arrastar, tudo cabe no ecrã: as linhas encolhem e, se for preciso, as receitas saem */
-.max.arrasta .calw{overflow:hidden}.max.arrasta #cal{--sem:minmax(0,1fr)}.max.arrasta #cal:not(.mes){grid-template-rows:auto repeat(calc(var(--n) + 1),minmax(0,1fr))}.max.arrasta #cal .cel{min-height:0;overflow:hidden}.max.arrasta .dm{overflow:hidden}
-.max.sai .recs{position:absolute;left:8px;right:8px;bottom:0}.max.sai main#main{padding-bottom:50px}.max .alvo{pointer-events:none}
-@media(min-width:761px){
- .max #cal .cel{gap:4px}.max #cal:not(.mes) .cel b{font-size:clamp(14px,min(1.5vw,2.7vh),26px)}.max #cal:not(.mes) .cel .etq{font-size:clamp(12.5px,.95vw,16px)}.max #cal:not(.mes) .bebeC b,.max #cal .bebeC span{font-size:clamp(13.5px,min(1.3vw,2.3vh),22px)}
- .max #cal .cdia span{font-size:clamp(14px,1.15vw,19px)}
- .max .dm{grid-template-rows:auto;grid-auto-rows:minmax(min-content,1fr);align-content:stretch}.max .dm .nb{display:none}
- .max .mes .cel b{font-size:clamp(13px,.95vw,18px)}
- .max .mes .bebeC{min-height:0;border-width:1.5px;padding:2px 7px;background:var(--bebe)}.max .mes .bebeC b,.max #cal.mes .bebeC>span:not(.ic){font-size:clamp(12.5px,.85vw,16px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.max #cal .bebeC .ic{display:none}
-}
-@media(min-width:761px){.max #cal:not(.mes){grid-template-columns:84px repeat(7,minmax(0,1fr))}.max .rot{display:contents}.max .rot span{grid-column:1;grid-row:calc(var(--r,0) + 1);align-self:center;font-weight:600;color:var(--suave);font-size:14px;hyphens:auto}.max #cal:not(.mes) .cel>small:first-child{display:none}}
-@media(min-width:761px) and (max-height:520px){.max #cal:not(.mes) .cel{min-height:34px;padding:3px 6px}.max #cal:not(.mes) .cel .etq{display:none}.max #cal:not(.mes) .cel b,.max #cal:not(.mes) .bebeC span{font-size:13px;line-height:1.15}.max #cal .cdia{padding:3px 8px}.max #cal{gap:3px}.puxa{min-height:36px}.max main#main{padding-top:2px}.max .barra{margin-bottom:2px}}
-@media(min-width:761px) and (max-width:920px){.max #cal:not(.mes) .cel{padding-inline:6px 4px}.max #cal:not(.mes) .cel .etq{font-size:12px;padding-inline:6px}}
-@media(min-width:1200px) and (min-height:900px){.max:not(.arr-peq) .mes .dm .s-peq{display:flex}}
-@media(max-width:760px){
- .max main#main{padding:4px 5px 0}.max .barra{gap:6px;margin-bottom:4px}.max .per{gap:0}.max .per .b.i{width:36px}.max .per h1{font-size:clamp(14.5px,4.3vw,19px);padding:0}.max .modo button{padding:0 7px}
- .max #zoom{position:static;width:40px}.max .recs{margin:4px -5px 0;padding:6px 5px}.max .fita .cartoes{padding:0}
- /* em pé, cada dia é uma linha, para os nomes dos pratos caberem por inteiro */
- .max #cal:not(.mes){grid-auto-flow:row;grid-template-columns:34px repeat(calc(var(--n) + 1),minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(min-content,1fr);gap:3px}
- .max #cal:not(.mes) .rot span{grid-row:1;grid-column:calc(var(--r) + 1);font-size:12.5px;text-align:center;margin:0;align-self:end;hyphens:auto}
- .max #cal:not(.mes) .rot span:first-child{display:block;grid-column:1}
- .max #cal .cdia{grid-row:auto;grid-column:1;justify-content:center;padding:2px 0;border-radius:8px}.max #cal .cd.sel .cdia{box-shadow:none}
- .max #cal:not(.mes) .cel{grid-row:auto;grid-column:calc(var(--r) + 1);min-height:0;padding:3px 5px;gap:2px;align-items:flex-start;justify-content:center;border-radius:8px;background:var(--f);color:var(--ink);border:1.5px solid var(--c)}
- .max #cal:not(.mes) .cel.prev{border-style:dashed;background:none}.max #cal:not(.mes) .cel.vazia{border:1.5px solid var(--linha);align-items:center;background:none}
- .max #cal:not(.mes) .cel>b,.max #cal:not(.mes) .bebeC>.ic~span{display:block;font-size:13px;line-height:1.17;font-weight:600}.max #cal:not(.mes) .bebeC.nada>.ic~span{font-weight:400}
- .max #cal:not(.mes) .ref>.ic{width:26px;height:17px;border-radius:99px;background:var(--c);color:var(--t);flex:none}.max #cal:not(.mes) .ref>.ic svg{width:14px;height:14px}.max #cal:not(.mes) .bebeC>.ic{display:none}
- .max #cal:not(.mes) .bebeC{background:var(--bebe);border-color:var(--amarelo)}.max #cal:not(.mes) .bebeC.nada{background:none;border-color:var(--linha)}
- .max.sai main#main{padding-bottom:64px}.max .alvo{font-size:15px;line-height:1.35}
- .max.arrasta #cal:not(.mes){grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
- .max .dm{grid-template-rows:auto;grid-auto-rows:minmax(27px,1fr);align-content:stretch}.max #cal.mes .ic svg{width:24px;height:24px}.max #cal.mes .bebeC .ic svg{width:18px;height:18px}.max .dm .nb{display:none}.max #cal.mes .bebeC{font-size:12px}
-}

@@ -112,6 +112,7 @@ function conflitos(r) {
 
 /* ---------- plano da semana ---------- */
 const V = { v: 'semana', modo: 'semana', mes: hoje().slice(0, 7), s: seg(hoje()), duas: dif(hoje(), mais(seg(hoje()), 6)) < 5, sem: {}, q: '', t: '' };
+try { V.min = localStorage.getItem(LS + '-receitas') === 'min'; } catch { V.min = false; }
 const refeicoes = d => { const f = fam(), fds = [0, 6].includes(de(d).getDay()); return [...(f.peq || S.plan[d + '_peq'] ? ['peq'] : []), ...(fds || f.almocos || S.plan[d + '_almoco'] || f.abertas?.[seg(d)]?.[d + '_almoco'] ? ['almoco'] : []), 'jantar']; };
 const SEMANA = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'], nomeD = d => SEMANA[(de(d).getDay() + 6) % 7];
 const cat = r => !r ? '' : ['leg', 'ovo', 'veg'].includes(r.t) ? 'veg' : CATS[r.t] ? r.t : 'outro';
@@ -401,11 +402,10 @@ const diaExt = d => `<div class="diad" id="diad" aria-live="polite"><h2>${nomeD(
 // Nas semanas que já passaram do mês atual fica só o dia e a cor de cada prato
 function calMes(dias) {
   const atual = V.mes === hoje().slice(0, 7);
-  const linhas = dias.filter((d, i) => i % 7 === 0).map(s => atual && mais(s, 6) < hoje() ? 'auto' : 'var(--sem)').join(' ');
-  return `<div class="cal mes" id="cal" style="--linhas:${linhas}">${SEMANA.map(n => `<div class="cs"><abbr title="${n}">${n}</abbr></div>`).join('')}${dias.map(d => {
+  return `<div class="cal mes" id="cal">${SEMANA.map(n => `<div class="cs"><abbr title="${n}">${n}</abbr></div>`).join('')}${dias.map(d => {
     const cl = `${classeD(d)} ${d.slice(0, 7) === V.mes ? '' : 'fora'}`, n = novosB(d);
     if (atual && mais(seg(d), 6) < hoje()) { const ps = NL.map(m => plano1(d, m)).filter(Boolean); return `<button class="dm enc ${cl}" id="m-${d}" data-a="dia" data-d="${d}" aria-label="Ver ${nomeD(d)}, ${curta(d)}${ps.length ? ', ' + esc(lig(ps.map(nomeP))) : ''}"><b>${de(d).getDate()}</b>${ps.map(p => `<i class="c-${cat(receita(p.r)) || 'outro'}"></i>`).join('')}</button>`; }
-    return `<div class="dm ${cl}" role="group" aria-label="${nomeD(d)}, ${curta(d)}"><button class="num" id="m-${d}" data-a="dia" data-d="${d}" aria-label="Ver ${nomeD(d)}, ${curta(d)}"><b>${de(d).getDate()}</b>${n.length ? `<span class="nb">${esc(n.length > 1 ? n.length + ' novos' : curtoA(n[0]))}</span>` : ''}</button>${NL.map(m => cel(d, m, 'dia')).join('')}${V.max ? celBebe(d) : ''}</div>`; }).join('')}</div>`;
+    return `<div class="dm ${cl}" role="group" aria-label="${nomeD(d)}, ${curta(d)}"><button class="num" id="m-${d}" data-a="dia" data-d="${d}" aria-label="Ver ${nomeD(d)}, ${curta(d)}"><b>${de(d).getDate()}</b>${n.length ? `<span class="nb">${esc(n.length > 1 ? n.length + ' novos' : curtoA(n[0]))}</span>` : ''}</button>${NL.map(m => cel(d, m, 'dia')).join('')}</div>`; }).join('')}</div>`;
 }
 const ecra = {
   semana() {
@@ -414,12 +414,12 @@ const ecra = {
     const vazio = semPlano(V.s), falta = !mes && !porG.length && planoSem(V.s).some(x => !x.p && x.d >= hoje()), agora = mes ? V.mes === hoje().slice(0, 7) : V.s === seg(hoje()), q = mes ? 'Mês' : 'Semana';
     const legenda = onde => `<div class="legenda ${onde}" aria-label="Pratos ${mes ? 'do mês' : 'da semana'}">${['carne', 'peixe', 'aves', 'veg'].map(c => `<span>${etiq(c)} ${conta[c] || 0}</span>`).join('')}</div>`;
     return `<div class="barra"><div class="per"><button class="b i" id="s-ant" data-a="${mes ? 'mes' : 'sem'}" data-n="${mes ? -1 : -7}" aria-label="${q} anterior">‹</button><h1>${mes ? mai1(fmt(V.mes + '-01', { month: 'long' })) + ' <span>' + V.mes.slice(0, 4) + '</span>' : titSem()}</h1><button class="b i" id="s-seg" data-a="${mes ? 'mes' : 'sem'}" data-n="${mes ? 1 : 7}" aria-label="${q} seguinte">›</button></div>
-      ${legenda('so-pc')}<div class="modo" role="group" aria-label="Vista do calendário"><button id="v-sem" data-a="modo" data-v="semana" aria-pressed="${!mes}">Semana</button><button id="v-mes" data-a="modo" data-v="mes" aria-pressed="${mes}">Mês</button></div><button class="b" id="zoom" data-a="zoom" aria-pressed="${!!V.max}" aria-label="${V.max ? 'Voltar ao tamanho normal' : 'Maximizar o calendário'}" title="${V.max ? 'Voltar ao tamanho normal (Esc)' : 'Maximizar o calendário'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${V.max ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5'}"/></svg><span>${V.max ? 'Reduzir' : 'Maximizar'}</span></button></div>
-    <div class="faixa ${porG.length ? 'sug-f' : ''}">${porG.length ? `<p><span class="trac" aria-hidden="true"></span><b>A tracejado são sugestões.</b> <span class="so-pc">Troca as que quiseres e guarda.</span></p>` : `<p>${mes || !vazio ? 'Arrasta uma receita para um dia, ou toca nela.' : 'Semana vazia. Arrasta uma receita para um dia, ou toca nela.'}</p>`}<div>${agora ? '' : `<button class="b" id="s-hoje" data-a="${mes ? 'mes' : 'sem'}" data-n="0">Hoje</button>`}${porG.length ? `<button class="b p" id="sug-ok" data-a="aceita">Guardar</button>${mes ? '' : '<button class="b" id="sug-o" data-a="outra">Outras</button>'}<button class="b t" id="zero" data-a="zero">${porG.every(semPlano) ? 'Começar do zero' : 'Tirar sugestões'}</button>` : `${falta ? `<button class="b ${vazio ? 'p' : ''}" id="resto" data-a="resto">${vazio ? 'Preencher com sugestões' : 'Preencher o que falta'}</button>` : ''}${mes || vazio ? '' : '<button class="b t" id="limpa" data-a="limpa">Limpar semana</button>'}${vazio && !mes ? '' : '<a class="b so-pc" href="#compras">Lista de compras</a>'}`}</div></div>
+      ${legenda('so-pc')}<div class="modo" role="group" aria-label="Vista do calendário"><button id="v-sem" data-a="modo" data-v="semana" aria-pressed="${!mes}">Semana</button><button id="v-mes" data-a="modo" data-v="mes" aria-pressed="${mes}">Mês</button></div></div>
+    <div class="faixa">${porG.length ? `<p><span class="trac" aria-hidden="true"></span><b>A tracejado são sugestões.</b> <span class="so-pc">Troca as que quiseres e guarda.</span></p>` : `<p>${mes || !vazio ? '' : 'Semana vazia. '}${V.min ? 'Toca num dia para escolher o prato.' : 'Arrasta uma receita para um dia, ou toca nela.'}</p>`}<div>${agora ? '' : `<button class="b" id="s-hoje" data-a="${mes ? 'mes' : 'sem'}" data-n="0">Hoje</button>`}${porG.length ? `<button class="b p" id="sug-ok" data-a="aceita">Guardar</button>${mes ? '' : '<button class="b" id="sug-o" data-a="outra">Outras</button>'}<button class="b t" id="zero" data-a="zero">${porG.every(semPlano) ? 'Começar do zero' : 'Tirar sugestões'}</button>` : `${falta ? `<button class="b ${vazio ? 'p' : ''}" id="resto" data-a="resto">${vazio ? 'Preencher com sugestões' : 'Preencher o que falta'}</button>` : ''}${mes || vazio ? '' : '<button class="b t" id="limpa" data-a="limpa">Limpar semana</button>'}${vazio && !mes ? '' : '<a class="b so-pc" href="#compras">Lista de compras</a>'}`}</div></div>
     <div class="calw" id="calw"><div class="tabu">${mes ? calMes(dias) : calSemana(dias)}<p class="alvo" id="alvo" hidden></p></div></div>
     ${mes ? '' : diaExt(diaV())}${legenda('so-tel')}
-    <section class="recs ${V.todas && !V.max ? 'aberta' : 'fita'} ${V.max && !V.maxR ? 'fechada' : ''}" aria-labelledby="rec-t">${V.max && !V.maxR ? `<button class="puxa" id="puxa" data-a="receitasMax" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>Mostrar receitas</button>` : ''}<div class="rcab"><h2 id="rec-t">Receitas</h2><input class="campo" type="search" id="hq" data-i="hq" placeholder="Prato ou ingrediente" aria-label="Procurar receita" value="${esc(V.hq || '')}"><div class="chips" id="chips-h">${chipsCat(V.hc || '', 'hcat', 'hc')}</div>${V.max ? '<button class="b" id="esconde" data-a="receitasMax" aria-expanded="true" aria-controls="lista-h">Esconder</button>' : `<button class="b" id="todas" data-a="todas" aria-expanded="${!!V.todas}" aria-controls="lista-h">${V.todas ? 'Ver em faixa' : 'Ver todas'}</button>`}</div>
-      <div class="fitaw"><button class="b i seta" data-a="fita" data-n="-1" aria-label="Receitas anteriores">‹</button><div class="cartoes" id="lista-h">${cartoes(V.hq || '', V.hc || '')}</div><button class="b i seta" data-a="fita" data-n="1" aria-label="Mais receitas">›</button></div></section>`;
+    ${V.min ? '<section class="recs fita fechada" aria-label="Receitas"><button class="abre-r" id="recs-b" data-a="minimiza" aria-expanded="false"><b>Receitas</b><span>Mostrar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></span></button></section>' : `<section class="recs ${V.todas ? 'aberta' : 'fita'}" aria-labelledby="rec-t"><div class="rcab"><h2 id="rec-t">Receitas</h2><input class="campo" type="search" id="hq" data-i="hq" placeholder="Procurar" aria-label="Procurar receita por prato ou ingrediente" value="${esc(V.hq || '')}"><div class="chips" id="chips-h">${chipsCat(V.hc || '', 'hcat', 'hc')}</div><button class="b" id="todas" data-a="todas" aria-expanded="${!!V.todas}" aria-controls="lista-h">${V.todas ? 'Ver em faixa' : 'Ver todas'}</button><button class="b i" id="recs-b" data-a="minimiza" aria-expanded="true" aria-label="Minimizar as receitas" title="Minimizar as receitas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      <div class="fitaw"><button class="b i seta" data-a="fita" data-n="-1" aria-label="Receitas anteriores">‹</button><div class="cartoes" id="lista-h">${cartoes(V.hq || '', V.hc || '')}</div><button class="b i seta" data-a="fita" data-n="1" aria-label="Mais receitas">›</button></div></section>`}`;
   },
   bebe() {
     const B = bebe(), b = fam().bebe, m = mesesEm(hoje()), sem = semData(), antes = !sem && hoje() < B.inicio && !B.ps.length, f = faseEm(antes ? B.inicio : hoje()), px = B.prox, px1 = px ? px[1] : [], a = px && A[px1[0]], varios = px1.length > 1, hj = px && px[0] <= hoje();
@@ -620,10 +620,8 @@ function desenha() {
   solta();
   adiado = false; const f = document.activeElement?.id, rasc = $('#novo-item')?.value;
   const pos = V.fitaIni ? {} : Object.fromEntries(['chips-h', 'lista-h', 'chips-r'].map(i => [i, document.getElementById(i)?.scrollLeft || 0])); V.fitaIni = 0;
-  const rola = $('#calw')?.scrollTop || 0;
   $('#main').innerHTML = ecra[V.v]();
-  document.body.dataset.v = V.v; document.body.classList.toggle('max', V.v === 'semana' && !!V.max);
-  if (V.max && $('#calw')) $('#calw').scrollTop = rola;
+  document.body.dataset.v = V.v; document.body.classList.toggle('sem-r', V.v === 'semana' && V.min);
   // A faixa e os filtros ficam onde estavam, com o filtro escolhido sempre à vista
   for (const [i, x] of Object.entries(pos)) { const e = document.getElementById(i); if (e) e.scrollLeft = x; }
   const ch = $('#chips-h, #chips-r'), at = ch && $('[aria-pressed=true]', ch); if (at) { const a = at.getBoundingClientRect(), c = ch.getBoundingClientRect(); if (a.left < c.left || a.right > c.right) ch.scrollLeft += a.left - c.left - 40; }
@@ -632,7 +630,7 @@ function desenha() {
   if (f && !$('#folha').open) document.getElementById(f)?.focus({ preventScroll: true });
 }
 document.addEventListener('focusout', () => setTimeout(() => adiado && pedeDesenho()));
-function rota() { const h = location.hash.slice(1), v = ecra[h] ? h : 'semana'; if (v !== V.v) { V.v = v; V.max = false; scrollTo(0, 0); } fecha(); desenha(); }
+function rota() { const h = location.hash.slice(1), v = ecra[h] ? h : 'semana'; if (v !== V.v) { V.v = v; scrollTo(0, 0); } fecha(); desenha(); }
 addEventListener('hashchange', rota);
 
 /* ---------- ações ---------- */
@@ -688,17 +686,16 @@ const acoes = {
     if (gravaSug({ [s]: {} }) && Object.keys(o).every(k => grava('plan', k, null))) { desenha(); toast('Semana vazia. Arrasta as tuas receitas.', () => { repoeSug(era); guardaPlano(o); desenha(); }); } },
   dois: () => { if (gravaFam(f => f.bebe.dois = hoje())) { desenha(); toast('A partir de hoje, almoço e jantar.', () => { gravaFam(f => f.bebe.dois = null); desenha(); }); } },
   // No telemóvel, tocar num dia mostra os pratos dele por baixo; aí é que se escolhe
-  vdia: x => tel.matches && !V.max ? mostraDia(x.d) : abre('dia', { d: x.d }),
-  // Maximizado: só o calendário, na janela toda; as receitas ficam numa barra em baixo
-  zoom: () => { if (!V.max) V.volta = scrollY; V.max = !V.max; V.maxR = false; desenha(); scrollTo(0, V.max ? 0 : V.volta || 0); },
-  receitasMax: () => { V.maxR = !V.maxR; desenha(); $(V.maxR ? '#esconde' : '#puxa')?.focus({ preventScroll: true }); },
+  vdia: x => tel.matches ? mostraDia(x.d) : abre('dia', { d: x.d }),
+  // Receitas recolhidas numa barra, para o calendário crescer; a escolha fica neste navegador
+  minimiza: () => { V.min = !V.min; V.todas = false; try { localStorage.setItem(LS + '-receitas', V.min ? 'min' : ''); } catch { /* sem armazenamento */ } desenha(); },
   todas: () => { V.todas = !V.todas; if (!V.todas && tel.matches) V.hq = ''; V.fitaIni = 1; desenha(); if (V.todas) { const y = $('.recs').getBoundingClientRect().top - $('.topo').offsetHeight - 8; if (y > innerHeight * .4) scrollBy({ top: y, behavior: suave() }); } },
   fita: x => { const l = $('#lista-h'); l.scrollBy({ left: x.n * l.clientWidth * .8, behavior: suave() }); },
-  escolhe: (x, b) => tel.matches && !V.max && b.closest('#cal') ? mostraDia(x.d) : abre('escolhe', { d: x.d, m: x.m }), ver: x => abre('ver', { id: x.id, d: x.d }),
+  escolhe: (x, b) => tel.matches && b.closest('#cal') ? mostraDia(x.d) : abre('escolhe', { d: x.d, m: x.m }), ver: x => abre('ver', { id: x.id, d: x.d }),
   poe: x => { const { d, m } = F.arg, v = { r: x.id }; if (x.id === '@livre') v.txt = $('#fq').value.trim().slice(0, 120); coloca(d, m, v); },
   por: x => abre('por', { id: x.id }), poeem: x => coloca(x.d, x.m, { r: x.id }), hcat: x => { V.hc = x.t; desenha(); $('#lista-h').scrollLeft = 0; },
   tira: x => coloca(x.d, x.m, null),
-  servir: (x, b) => tel.matches && !V.max && b.closest('#cal') ? mostraDia(x.d) : abre('servir', { d: x.d }),
+  servir: (x, b) => tel.matches && b.closest('#cal') ? mostraDia(x.d) : abre('servir', { d: x.d }),
   alim: x => abre('alim', { id: x.id, d: x.d }),
   regista: x => { const f = x.d === 'form', d = f ? $('#ad').value || hoje() : hoje(); if (d > hoje()) return toast('Só podes registar dias que já passaram, ou hoje.'); regista(x.id, x.r, d, f ? $('#an').value.trim().slice(0, 300) : ''); },
   adia: x => { if (gravaFam(f => { f.bebe.frente = (f.bebe.frente || []).filter(i => i !== x.id); f.bebe.tras = [...(f.bebe.tras || []).filter(i => i !== x.id), x.id]; })) { fecha(); desenha(); toast(`${nomeA(x.id)} fica para o fim.`); } },
@@ -779,9 +776,8 @@ function comeca(x, y) {
   arr = { g, k, id, el, p, alvo: null }; el.classList.add('leva'); fecha();
   const w = $('#calw'), q = w.getBoundingClientRect(), topo = $('.topo').offsetHeight;
   const fundo = tel.matches ? $('#nav').getBoundingClientRect().top : innerHeight, fita = $('.recs.fita');
-  if (V.max) { arr.rola = w.scrollTop; if (w.scrollHeight > w.clientHeight + 1) document.body.classList.add('sai'); }
-  else if (fita && fita.getBoundingClientRect().top < q.bottom) document.body.classList.add('sai');   // as receitas saem da frente do calendário
-  if (!V.max && (q.top < topo || q.bottom > fundo)) { w.style.height = q.height + 'px'; w.classList.add('flutua'); w.style.setProperty('--topo', topo + 'px'); }
+  if (fita && fita.getBoundingClientRect().top < q.bottom) document.body.classList.add('sai');   // as receitas saem da frente do calendário
+  if (q.top < topo || q.bottom > fundo) { w.style.height = q.height + 'px'; w.classList.add('flutua'); w.style.setProperty('--topo', topo + 'px'); }
   document.body.classList.add('arrasta'); document.body.classList.toggle('arr-peq', !cabe(arr, 'jantar')); $('#alvo').hidden = false;
   document.querySelectorAll('#cal .ref').forEach(e => e.classList.toggle('naoda', !cabe(arr, e.dataset.m)));
   if (k) { const t = document.createElement('div'); t.className = 'tirar'; t.id = 'tirar'; t.textContent = 'Larga aqui para tirar da semana'; document.body.append(t); }
@@ -795,10 +791,9 @@ function move(x, y) {
   $('#alvo').textContent = !t ? 'Leva até ao dia e à refeição' : t.id === 'tirar' ? 'Tirar da semana' : `${nomeD(t.dataset.d)} ${de(t.dataset.d).getDate()}, ${min1(NR[t.dataset.m])}${o && t.dataset.arr !== arr.k ? `: ${arr.k ? 'troca com' : 'substitui'} ${min1(nomeP(o))}` : ''}`;
 }
 function larga(vale) {
-  clearTimeout(prep?.t); prep = null; if (!arr) return; const { g, k, id, el, p, alvo, rola } = arr; arr = null; engole = true; setTimeout(() => engole = false, 60);
+  clearTimeout(prep?.t); prep = null; if (!arr) return; const { g, k, id, el, p, alvo } = arr; arr = null; engole = true; setTimeout(() => engole = false, 60);
   g.remove(); $('#tirar')?.remove(); el.classList.remove('leva'); document.body.classList.remove('arrasta', 'arr-peq', 'sai');
   const w = $('#calw'); if (w) { w.classList.remove('flutua'); w.style.height = ''; $('#alvo').hidden = true; w.querySelectorAll('.naoda,.sobre').forEach(e => e.classList.remove('naoda', 'sobre')); }
-  if (rola && w) w.scrollTop = rola;
   if (vale && alvo) { if (alvo.id === 'tirar') { const [d, m] = k.split('_'); coloca(d, m, null); } else coloca(alvo.dataset.d, alvo.dataset.m, k ? p : { r: id }, k); }
   if (adiado) pedeDesenho();
 }
@@ -813,7 +808,7 @@ document.addEventListener('pointermove', e => {
 });
 document.addEventListener('pointerup', e => e.isPrimary && larga(true));
 document.addEventListener('pointercancel', () => larga(false));
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (arr) larga(false); else if (V.max && V.v === 'semana' && !$('#folha').open && !(e.target.matches('input') && e.target.value)) acoes.zoom(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && arr) larga(false); });
 document.addEventListener('touchmove', e => { if (arr) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', e => { if (arr || (prep && !prep.rato)) e.preventDefault(); });
 document.addEventListener('dragstart', e => { if (e.target.closest?.('[data-arr]')) e.preventDefault(); });
@@ -834,7 +829,7 @@ botaoTema();
 $('.partilha').hidden = !window.claude; // fora do claude.ai não há botão de partilha
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ V, F, vals: F ? Object.fromEntries([...document.querySelectorAll('#folha input,#folha textarea,#folha select')].filter(e => e.id).map(e => [e.id, e.value])) : null, item: $('#novo-item')?.value }));
-const arranca = d => { if (d?.V) Object.assign(V, d.V); if (ecra[location.hash.slice(1)]) V.v = location.hash.slice(1);
+const arranca = d => { if (d?.V) { const { min } = V; Object.assign(V, d.V); V.min = d.V.min ?? min; } if (ecra[location.hash.slice(1)]) V.v = location.hash.slice(1);
   liga().then(() => { const i = setInterval(() => { if (modo === 'espera') return; clearInterval(i); if (d?.item && $('#novo-item')) $('#novo-item').value = d.item; if (d?.F && folha[d.F.k]) abre(d.F.k, d.F.arg, d.vals); }, 100); }); };
 hot?.ready ? hot.ready(arranca) : arranca(hot?.data);
 }

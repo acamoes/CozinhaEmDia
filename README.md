@@ -6,7 +6,7 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 
 - Calendário de segunda a domingo: arrasta receitas para os dias, com o rato ou com o dedo.
 - As sugestões aparecem a tracejado e só ficam guardadas quando as aceitas. Largar uma receita guarda só essa.
-- Botão para maximizar o calendário, em semana ou mês, com as receitas recolhidas numa barra em baixo. A tecla Esc volta atrás.
+- As receitas podem minimizar-se para uma barra fina, para o calendário ficar maior.
 - Etiquetas por tipo de prato: carne a laranja, peixe a azul, aves a amarelo e vegetariano a verde.
 - Prato do bebé feito a partir do prato da família, com um alergénio de cada vez.
 - Receitas próprias, escritas à mão ou coladas em texto. A app procura sal, açúcar, mel, processados, alergénios e risco de engasgamento, e só as usa para o bebé depois de confirmadas.
