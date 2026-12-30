@@ -1,3 +1,5 @@
+<img src="img/icone-512.png" alt="Logótipo da Cozinha em Dia: chapéu de cozinheiro sobre um calendário" width="140">
+
 # Cozinha em Dia
 
 App em português para planear as refeições da semana e, ao lado de cada dia, a introdução alimentar de um bebé.
@@ -13,7 +15,7 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 
 ## Usar
 
-São cinco ficheiros, sem compilação: `index.html`, `estilo.css`, `dados.js` (alimentos, regras e receitas), `analise.js` (ler receitas, verificá-las e escrever o pedido) e `app.js`. Abre `index.html` num navegador ou serve a pasta com o GitHub Pages.
+São cinco ficheiros e a pasta `img` com o logótipo, sem compilação: `index.html`, `estilo.css`, `dados.js` (alimentos, regras e receitas), `analise.js` (ler receitas, verificá-las e escrever o pedido) e `app.js`. Abre `index.html` num navegador ou serve a pasta com o GitHub Pages.
 
 Fora do claude.ai, os dados ficam guardados só no navegador de cada aparelho. Em Família, "Copiar os dados" e "Colar dados de outro aparelho" passam-nos de um para outro.
 

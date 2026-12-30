@@ -5,13 +5,16 @@
 <title>Cozinha em Dia</title>
 <meta name="claude:search" content="Planeador de refeições da família em português: calendário semanal e mensal de almoços e jantares, com a introdução alimentar do bebé ao lado de cada dia. Regista alimentos novos e reações, junta e avalia receitas, verifica-as para o bebé, faz a lista de compras e cria um pedido de receitas com o que há em casa. Roxo, com o bebé em amarelo. Meal planner, ementa semanal, baby weaning tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="48x48" href="img/separador.png">
+<link rel="icon" type="image/png" sizes="512x512" href="img/icone-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="img/icone-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Figtree:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <header class="topo">
   <div class="dentro">
-    <a class="marca" href="#semana">Cozinha em Dia</a>
+    <a class="marca" href="#semana"><img src="img/chapeu.png" alt="" width="43" height="36">Cozinha em Dia</a>
     <nav id="nav" aria-label="Secções">
       <a href="#semana" data-v="semana"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Calendário</a>
       <a href="#bebe" data-v="bebe"><svg viewBox="0 0 24 24"><path d="M14 10c3-3 6-2 7-1-1 5-5 8-10 8M3 12h10a5 5 0 0 1-10 0zM8 17v3"/></svg>Bebé</a>
@@ -23,7 +26,7 @@
   </div>
 </header>
 <p id="aviso" class="aviso" role="status" hidden></p>
-<main id="main"><p class="carregar">A abrir o plano da família…</p></main>
+<main id="main"><p class="carregar"><img src="img/icone-180.png" alt="" width="132" height="132">A abrir o plano da família…</p></main>
 <dialog id="folha" aria-labelledby="folha-t"></dialog>
 <div id="toast" role="status" aria-live="polite" hidden><span></span><button type="button">Anular</button></div>
 <script src="dados.js"></script>

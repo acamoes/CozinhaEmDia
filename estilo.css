@@ -13,15 +13,16 @@ a{color:var(--acao)}button,input,select,textarea{font:inherit;color:inherit}
 .dentro,main{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
 .topo{background:var(--roxo);color:#fff;position:sticky;top:0;z-index:5}
 .topo .dentro{display:flex;align-items:center;gap:20px;min-height:60px}
-.marca{color:#fff;text-decoration:none;font-size:22px;font-weight:700;white-space:nowrap}
+.marca{display:flex;align-items:center;gap:9px;min-height:44px;color:#fff;text-decoration:none;font-size:22px;font-weight:700;white-space:nowrap}.marca img{flex:none}
 nav{display:flex;gap:4px;margin-left:auto}
 nav a{display:flex;align-items:center;gap:7px;color:#fff;text-decoration:none;padding:0 12px;min-height:44px;border-radius:10px;font-weight:500}
 nav a[aria-current]{background:#ffd95a;color:#5e2a91}
 nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+@media(min-width:761px) and (max-width:920px){.topo .dentro{gap:12px}.marca{font-size:19px;gap:7px}.marca img{width:36px;height:30px}nav{gap:0}nav a{gap:5px;padding-inline:8px}}
 .partilha{--claude-color:#fff;--claude-background:transparent}
 .aviso{background:var(--bebe);padding:6px max(16px,3vw);text-align:center;font-size:15px}
 main{padding-block:28px 96px}
-.carregar{padding:60px 0;color:var(--suave)}
+.carregar{padding:60px 0;color:var(--suave);text-align:center}.carregar img{display:block;margin:0 auto 16px;border-radius:28px}
 .cab{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end;margin-bottom:20px}.cab>div:first-child{flex:1 1 300px}
 .cab p{color:var(--suave);margin-top:6px}
 .acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
