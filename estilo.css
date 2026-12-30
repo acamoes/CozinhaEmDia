@@ -115,7 +115,7 @@ main{padding-block:28px 96px}
 .fantasma{position:fixed;left:0;top:0;width:170px;z-index:60;pointer-events:none;background:var(--f);border:2px solid var(--c);border-radius:12px;padding:9px 11px;box-shadow:0 10px 26px #180a2855;font-size:15px;line-height:1.2;display:grid;gap:4px;justify-items:start}
 body.arrasta{cursor:grabbing}body.arrasta #cal .ref{cursor:grabbing}
 .cel.naoda{opacity:.3}.cel.sobre,.cel.ref.sobre:hover{outline:3px solid var(--acao);outline-offset:1px;background:var(--painel);opacity:1}
-.flutua .cal .bebeC,.flutua .rot span:last-child{display:none}
+.flutua .cal .bebeC,.flutua .rot .rb{display:none}
 .flutua .tabu{position:fixed;top:var(--topo);left:0;right:0;z-index:40;background:var(--bg);padding:8px max(16px,calc((100vw - 1160px)/2 + 3vw)) 10px;box-shadow:0 12px 26px #180a2840;max-height:calc(100vh - 160px);overflow:hidden}
 .tirar{position:fixed;left:12px;right:12px;top:5px;z-index:42;max-width:560px;margin:auto;background:var(--bg);color:var(--mau);border:2px dashed var(--mau);border-radius:12px;padding:8px 14px;text-align:center;font-weight:600}body.arrasta #toast{display:none}.tirar.sobre{background:var(--mau);color:var(--sobre)}
 .ondep{display:grid;gap:8px}.ondep>div{display:grid;grid-template-columns:104px repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}.ondep>div>b{align-self:center}.ondep>div>b span{color:var(--suave);font-weight:400}.ondep .cel{min-height:58px}

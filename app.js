@@ -55,16 +55,16 @@ const fam = () => { const f = S.settings.familia || PADRAO; return { ...PADRAO, 
 const gravaFam = m => { const f = structuredClone(fam()); m(f); return grava('settings', 'familia', f); };
 
 async function liga() {
-  const local = () => {
+  const local = (t = '') => {
     if (modo !== 'espera') return;
     modo = 'local';
     try { const g = JSON.parse(localStorage.getItem(LS) || '{}'); COLS.forEach(c => Object.assign(S[c], g[c] || {})); solta(); } catch { /* vazio */ }
-    aviso('Os dados ficam guardados só neste navegador.'); desenha();
+    aviso(t); desenha();
   };
   if (!window.claude?.use) return local();
   const t = setTimeout(() => { if (modo === 'espera') aviso('Está a demorar a ligar aos dados da família…'); }, 10000);
   try { db = await claude.use('db'); } catch { db = null; }
-  if (!db) { clearTimeout(t); return local(); }
+  if (!db) { clearTimeout(t); return local('Não deu para ligar aos dados da família. O que mudares agora fica só neste navegador.'); }
   COLS.forEach(c => db.collection(c).limit(1000).onSnapshot(s => {
     S[c] = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); solta();
     if (!s.metadata.fromCache) prontas.add(c);
@@ -177,7 +177,9 @@ function mesesEm(d) {
 }
 // Por omissão, começa no dia em que faz 6 meses
 function seisM() { const n = fam().bebe.nasc; if (!n) return null; const x = de(n), y = new Date(x.getFullYear(), x.getMonth() + 6, 1), u = new Date(y.getFullYear(), y.getMonth() + 1, 0).getDate(); y.setDate(Math.min(x.getDate(), u)); return iso(y); }
-const inicioB = () => { const b = fam().bebe, x = seisM(); return b.inicio || (x && x > hoje() ? x : mais(hoje(), 1)); };
+// Sem data de nascimento, sem primeiro dia e sem registos não há plano do bebé: o início fica num dia que nunca chega
+const semData = () => { const b = fam().bebe; return !b.inicio && !b.nasc && !Object.keys(S.tries).length; };
+const inicioB = () => { const b = fam().bebe, x = seisM(); return semData() ? '9999-01-01' : b.inicio || (x && x > hoje() ? x : mais(hoje(), 1)); };
 const faseEm = d => { const m = mesesEm(d) ?? 6; return FASES.find(f => m < f.ate); };
 const provas = () => Object.entries(S.tries).map(([id, t]) => ({ id, ...t })).filter(t => A[t.a]).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : (b.ts || 0) - (a.ts || 0));
 const RES = { gostou: 'Gostou', assim: 'Assim-assim', recusou: 'Recusou', reacao: 'Teve reação' };
@@ -203,7 +205,7 @@ function bebe() {
   let cur = inicio > hoje() ? inicio : hoje();
   const reacD = ps.find(t => t.r === 'reacao')?.d; if (reacD && mais(reacD, 3) > cur) cur = mais(reacD, 3);
   const frente = (b.frente || []).filter(i => A[i]), tras = (b.tras || []).filter(i => A[i] && !frente.includes(i));
-  let q = [...frente.map(i => A[i]), ...ALIMENTOS.filter(a => !frente.includes(a.id) && !tras.includes(a.id)), ...tras.map(i => A[i])].filter(a => !intro[a.id] && !proibido(a));
+  let q = [...frente.map(i => A[i]), ...ALIMENTOS.filter(a => !frente.includes(a.id) && !tras.includes(a.id)), ...tras.map(i => A[i])].filter(a => !semData() && !intro[a.id] && !proibido(a));
   // Calendário dia a dia:
   // - a primeira refeição estreia lentilhas, brócolos e batata juntos (com azeite), para ter logo os quatro grupos;
   // - depois, um alergénio a cada 3 dias, e nos outros dias alimentos novos sem alergénio (nunca dois no mesmo dia);
@@ -371,6 +373,7 @@ function cel(d, m, a = 'escolhe', ms = NL) {
 }
 const novosB = d => { const e = ementa(d); return e ? e.novos : []; };
 function celBebe(d, ms = NL) {
+  if (semData()) return '';
   const e = ementa(d), reg = bebe().ps.some(t => t.d === d), n = e?.novos || [], nada = !e || (!n.length && !e.alm.length && !reg);
   return `<button class="cel bebeC ${nada ? 'nada' : ''}" id="b-${d}" style="${lin(ms, 'bebe')}" data-a="servir" data-d="${d}"><small>Bebé</small><span class="ic">${nada ? '' : n.length ? 'Novo' : icone('outro')}</span>${nada ? `<span>${d < hoje() ? 'Sem registos' : 'Só leite'}</span>` : `<b>${n.length ? 'Novo: ' + esc(lig(n.map(curtoA))) : 'Prato da família'}</b>`}</button>`;
 }
@@ -380,7 +383,7 @@ const tel = matchMedia('(max-width:760px)');
 const diaV = () => { const l = diasSem(V.s); return l.includes(V.d) ? V.d : l.includes(hoje()) ? hoje() : V.s; };
 function calSemana(dias) {
   const ms = refs3(dias), v = diaV();
-  return `<div class="cal" id="cal"><div class="rot" aria-hidden="true"><span></span>${ms.map(m => `<span style="${lin(ms, m)}">${NR[m]}</span>`).join('')}<span style="${lin(ms, 'bebe')}">Bebé</span></div>${dias.map(d => `<div class="cd ${classeD(d)} ${d === v ? 'sel' : ''}" role="group" aria-label="${nomeD(d)}, ${curta(d)}"><button class="cdia" id="h-${d}" data-a="vdia" data-d="${d}" aria-label="Ver ${nomeD(d)}, ${curta(d)}"><span>${nomeD(d)}</span><b>${de(d).getDate()}</b></button>${ms.map(m => cel(d, m, 'escolhe', ms)).join('')}${celBebe(d, ms)}</div>`).join('')}</div>`;
+  return `<div class="cal" id="cal"><div class="rot" aria-hidden="true"><span></span>${ms.map(m => `<span style="${lin(ms, m)}">${NR[m]}</span>`).join('')}${semData() ? '' : `<span class="rb" style="${lin(ms, 'bebe')}">Bebé</span>`}</div>${dias.map(d => `<div class="cd ${classeD(d)} ${d === v ? 'sel' : ''}" role="group" aria-label="${nomeD(d)}, ${curta(d)}"><button class="cdia" id="h-${d}" data-a="vdia" data-d="${d}" aria-label="Ver ${nomeD(d)}, ${curta(d)}"><span>${nomeD(d)}</span><b>${de(d).getDate()}</b></button>${ms.map(m => cel(d, m, 'escolhe', ms)).join('')}${celBebe(d, ms)}</div>`).join('')}</div>`;
 }
 const linhasDia = (d, arr) => [...refs3([d]).map(m => cel(d, m)), celBebe(d)].join('').replace(/ id="[^"]*"/g, '').replace(arr ? /$^/ : / data-arr="[^"]*"/g, '');
 const diaExt = d => `<div class="diad" id="diad" aria-live="polite"><h2>${nomeD(d)}, ${fmt(d, { day: 'numeric', month: 'long' })}</h2><div class="diaf">${linhasDia(d, true)}</div></div>`;
@@ -394,13 +397,12 @@ function calMes(dias) {
 }
 const ecra = {
   semana() {
-    const B = bebe(), b = fam().bebe, mes = V.modo === 'mes', dias = mes ? diasMes(V.mes) : diasSem(V.s), porG = [...new Set(dias.map(seg))].filter(temSug), conta = {};
+    const mes = V.modo === 'mes', dias = mes ? diasMes(V.mes) : diasSem(V.s), porG = [...new Set(dias.map(seg))].filter(temSug), conta = {};
     dias.filter(d => !mes || d.slice(0, 7) === V.mes).forEach(d => NL.forEach(m => { const c = cat(prato(d, m)); if (c) conta[c] = (conta[c] || 0) + 1; }));
     const vazio = semPlano(V.s), falta = !mes && !porG.length && planoSem(V.s).some(x => !x.p && x.d >= hoje()), agora = mes ? V.mes === hoje().slice(0, 7) : V.s === seg(hoje()), q = mes ? 'Mês' : 'Semana';
     const legenda = onde => `<div class="legenda ${onde}" aria-label="Pratos ${mes ? 'do mês' : 'da semana'}">${['carne', 'peixe', 'aves', 'veg'].map(c => `<span>${etiq(c)} ${conta[c] || 0}</span>`).join('')}</div>`;
     return `<div class="barra"><div class="per"><button class="b i" id="s-ant" data-a="${mes ? 'mes' : 'sem'}" data-n="${mes ? -1 : -7}" aria-label="${q} anterior">‹</button><h1>${mes ? mai1(fmt(V.mes + '-01', { month: 'long' })) + ' <span>' + V.mes.slice(0, 4) + '</span>' : titSem()}</h1><button class="b i" id="s-seg" data-a="${mes ? 'mes' : 'sem'}" data-n="${mes ? 1 : 7}" aria-label="${q} seguinte">›</button></div>
       ${legenda('so-pc')}<div class="modo" role="group" aria-label="Vista do calendário"><button id="v-sem" data-a="modo" data-v="semana" aria-pressed="${!mes}">Semana</button><button id="v-mes" data-a="modo" data-v="mes" aria-pressed="${mes}">Mês</button></div></div>
-    ${b.inicio ? '' : `<div class="sug lar"><p><b>Quando começa o bebé?</b> ${seisM() === B.inicio ? `A proposta é ${fmt(B.inicio, { day: 'numeric', month: 'long' })}, o dia em que faz 6 meses.` : 'Põe a data de nascimento em <a href="#familia">Família</a>, ou escolhe aqui o primeiro dia.'}</p><input class="campo" style="width:auto" type="date" id="ini" aria-label="Primeiro dia" value="${B.inicio}"><button class="b c" id="ini-ok" data-a="inicio">Confirmar dia</button></div>`}
     <div class="faixa">${porG.length ? `<p><span class="trac" aria-hidden="true"></span><b>A tracejado são sugestões.</b> <span class="so-pc">Troca as que quiseres e guarda.</span></p>` : `<p>${mes || !vazio ? 'Arrasta uma receita para um dia, ou toca nela.' : 'Semana vazia. Arrasta uma receita para um dia, ou toca nela.'}</p>`}<div>${agora ? '' : `<button class="b" id="s-hoje" data-a="${mes ? 'mes' : 'sem'}" data-n="0">Hoje</button>`}${porG.length ? `<button class="b p" id="sug-ok" data-a="aceita">Guardar</button>${mes ? '' : '<button class="b" id="sug-o" data-a="outra">Outras</button>'}<button class="b t" id="zero" data-a="zero">${porG.every(semPlano) ? 'Começar do zero' : 'Tirar sugestões'}</button>` : `${falta ? `<button class="b ${vazio ? 'p' : ''}" id="resto" data-a="resto">${vazio ? 'Preencher com sugestões' : 'Preencher o que falta'}</button>` : ''}${mes || vazio ? '' : '<button class="b t" id="limpa" data-a="limpa">Limpar semana</button>'}${vazio && !mes ? '' : '<a class="b so-pc" href="#compras">Lista de compras</a>'}`}</div></div>
     <div class="calw" id="calw"><div class="tabu">${mes ? calMes(dias) : calSemana(dias)}<p class="alvo" id="alvo" hidden></p></div></div>
     ${mes ? '' : diaExt(diaV())}${legenda('so-tel')}
@@ -408,18 +410,18 @@ const ecra = {
       <div class="fitaw"><button class="b i seta" data-a="fita" data-n="-1" aria-label="Receitas anteriores">‹</button><div class="cartoes" id="lista-h">${cartoes(V.hq || '', V.hc || '')}</div><button class="b i seta" data-a="fita" data-n="1" aria-label="Mais receitas">›</button></div></section>`;
   },
   bebe() {
-    const B = bebe(), b = fam().bebe, m = mesesEm(hoje()), antes = hoje() < B.inicio && !B.ps.length, f = faseEm(antes ? B.inicio : hoje()), px = B.prox, px1 = px ? px[1] : [], a = px && A[px1[0]], varios = px1.length > 1, hj = px && px[0] <= hoje();
+    const B = bebe(), b = fam().bebe, m = mesesEm(hoje()), sem = semData(), antes = !sem && hoje() < B.inicio && !B.ps.length, f = faseEm(antes ? B.inicio : hoje()), px = B.prox, px1 = px ? px[1] : [], a = px && A[px1[0]], varios = px1.length > 1, hj = px && px[0] <= hoje();
     const als = ['trigo', 'ovo', 'peixe', 'marisco', 'leite', 'amendoim', 'nozes', 'soja', 'sesamo'];
     const est = x => { const fs = ALIMENTOS.filter(y => y.al === x); if (B.alr.has(x)) return ['mau', 'Não dar, falar com o médico']; const i = fs.filter(y => B.intro[y.id]);
       if (i.length) { const u = i.map(y => B.ult[y.id]).sort().pop(), n = dif(u, hoje()); return n > 7 ? ['', `Há ${n} dias sem registo: mantém na rotina`] : ['ok', 'Já come']; }
       if (B.travaAl) return ['', 'À espera do médico']; const d = fs.map(y => B.sim[y.id]).filter(Boolean).sort()[0]; return ['', d ? 'Previsto: ' + curta(d) : 'Por provar']; };
-    return `<div class="bebetopo"><div><p class="idade">${m ?? '?'}<small>${m === 1 ? 'mês' : 'meses'}</small></p>
+    return `<div class="bebetopo"><div>${sem ? '<h1>Bebé</h1>' : `<p class="idade">${m ?? '?'}<small>${m === 1 ? 'mês' : 'meses'}</small></p>`}
       ${antes ? `<p style="margin-top:14px"><b>Por agora, só leite.</b> Começa a ${fmt(B.inicio, { day: 'numeric', month: 'long' })}${seisM() === B.inicio ? ', quando faz 6 meses' : ''}. Antes, confirma três sinais: senta-se e segura bem a cabeça, leva a comida à boca com a mão, e engole em vez de empurrar para fora com a língua. Se faltar algum, espera e fala com o pediatra.</p>` : ''}<dl><div><dt>${f.nome}</dt><dd>${f.textura}</dd></div><div><dt>Quanto</dt><dd>${f.quanto} O bebé decide quando chega.</dd></div><div><dt>Sempre</dt><dd>Ferro, vitamina C, energia e gordura em todas as refeições. Alimentos novos todos os dias, mas só um alergénio de cada vez, com 3 dias entre eles. Nada de sal.</dd></div><div><dt>Como a família</dt><dd>Come o prato da família, com os alimentos separados: o almoço do próprio dia ou o que guardaste do jantar da véspera, antes do sal. Sopa só quando a família come sopa. ${b.dois ? 'Ao jantar também come com a família.' : 'Quando aceitar bem a comida, passa a 2 pratinhos e janta com a família.'}</dd></div></dl>
-      ${b.nasc ? '' : '<p style="margin-top:12px">Idade aproximada. <a href="#familia">Põe a data de nascimento</a>.</p>'}</div>
+      ${b.nasc || sem ? '' : '<p style="margin-top:12px">Idade aproximada. <a href="#familia">Põe a data de nascimento</a>.</p>'}</div>
       <div class="prox">${a ? `<p>${hj ? (varios ? 'Para provar hoje' : 'Alimento novo de hoje') : (varios ? 'Primeira refeição, ' : 'Próximo alimento novo, ') + fmt(px[0], { weekday: 'long', day: 'numeric', month: 'long' })}</p><h2>${varios ? esc(mai1(lig(px1.map(curtoA)))) + ', com azeite' : esc(a.n)}</h2>${px1.map(x => `<p>${varios ? `<b>${esc(A[x].n)}.</b> ` : ''}${esc(A[x].como)}</p>`).join('')}${notaAl(a)}
-      ${daMesa(px[0]).has(a.id) ? `<p><b>Sai do prato da família:</b> ${esc(origem(px[0], a.id))}.</p>` : ''}${antes ? '' : `<div class="quad">${botoesRes(px1.join(), '')}</div>`}${varios ? '' : `<div class="acoes"><button class="b t" id="adia" data-a="adia" data-id="${a.id}">Deixar para mais tarde</button></div>`}<div><b>A seguir</b><ul class="seg">${Object.entries(B.cal).slice(1, 9).map(([d, x]) => `<li><span>${curta(d)}</span> ${esc(lig(x.map(nomeA)))}${x.some(i => A[i].al) ? ' (alergénio)' : ''}</li>`).join('')}</ul></div>` : '<h2>Tudo provado</h2><p>O bebé já provou todos os alimentos que pode comer nesta idade.</p>'}</div></div>
+      ${daMesa(px[0]).has(a.id) ? `<p><b>Sai do prato da família:</b> ${esc(origem(px[0], a.id))}.</p>` : ''}${antes ? '' : `<div class="quad">${botoesRes(px1.join(), '')}</div>`}${varios ? '' : `<div class="acoes"><button class="b t" id="adia" data-a="adia" data-id="${a.id}">Deixar para mais tarde</button></div>`}<div><b>A seguir</b><ul class="seg">${Object.entries(B.cal).slice(1, 9).map(([d, x]) => `<li><span>${curta(d)}</span> ${esc(lig(x.map(nomeA)))}${x.some(i => A[i].al) ? ' (alergénio)' : ''}</li>`).join('')}</ul></div>` : sem ? '<h2>Ainda sem plano</h2><p>Em <a href="#familia">Família</a>, põe a data de nascimento ou o primeiro dia da introdução alimentar. O plano do bebé aparece depois aqui e no calendário.</p>' : '<h2>Tudo provado</h2><p>O bebé já provou todos os alimentos que pode comer nesta idade.</p>'}</div></div>
     ${!b.dois && Object.keys(B.intro).length >= 4 ? `<div class="sug lar"><p><b>Já aceita bem a comida?</b> Então passa também a jantar com a família, com o que já provou.</p><button class="b c" id="dois" data-a="dois">Passar a 2 pratinhos</button></div>` : ''}
-    ${semanaBebe()}
+    ${sem ? '' : semanaBebe()}
     <section><h2>Em cada pratinho</h2><p>Um de cada grupo. O ferro é o mais importante nesta idade, e a vitamina C ajuda a aproveitá-lo. Os alimentos a cheio já foram provados.</p><div class="pratos">${Object.entries(PRATO).map(([g, n]) => `<div><h3>${n}</h3><p>${TEM[g].filter(x => x === 'azeite' || (A[x] && !B.reac.has(x))).map(x => x === 'azeite' ? '<b>azeite</b>' : B.intro[x] ? `<b>${esc(curtoA(x))}</b>` : esc(curtoA(x))).join(', ')}</p></div>`).join('')}</div></section>
     ${B.travaAl ? '<p class="nota mau">Os alergénios estão em pausa até indicares, em Família, que o médico já deu orientação.</p>' : ''}
     <section><h2>Alergénios</h2><p>Entram logo a seguir à primeira refeição, um de cada vez e com 3 dias entre eles. Nos dias do meio entram outros alimentos novos, nunca no mesmo dia. Dá pouco da primeira vez, em casa e de dia. Os que correrem bem ficam na rotina.</p><ul class="aler">${als.map(x => { const [c, t] = est(x); return `<li class="${c}">${ALERGENIOS[x]}<small>${t}</small></li>`; }).join('')}</ul></section>
@@ -455,13 +457,13 @@ const ecra = {
     ${f.pessoas.map(p => `<div class="pess"><div class="lin"><label class="r">Nome<input class="campo" id="pn-${esc(p.id)}" data-c="pessoa" data-id="${esc(p.id)}" data-k="n" value="${esc(p.n)}"></label><label class="r">Idade<input class="campo" id="pi-${esc(p.id)}" inputmode="numeric" data-c="pessoa" data-id="${esc(p.id)}" data-k="i" value="${esc(p.i ?? '')}" placeholder="${p.t === 'adulto' ? 'adulto' : 'anos'}"></label><label class="r">Dose<select class="campo" id="pd-${esc(p.id)}" data-c="pessoa" data-id="${esc(p.id)}" data-k="dose">${[[.5, 'Meia'], [.75, 'Três quartos'], [1, 'Inteira'], [1.25, 'Reforçada']].map(([v, n]) => `<option value="${v}" ${+p.dose === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button class="b t" data-a="tirapessoa" data-id="${esc(p.id)}" aria-label="Tirar ${esc(p.n)}">Tirar</button></div>
       <details id="da-${esc(p.id)}" ${abertos.has('da-' + p.id) ? 'open' : ''}><summary>${p.al?.length ? 'Alergias: ' + esc(lig(p.al.map(a => min1(ALERGENIOS[a] || a)))) : 'Sem alergias. Alterar'}</summary><div class="chips">${chipsAl(p.al, 'alergia', p.id)}</div></details></div>`).join('')}
     <button class="b" id="mais-p" data-a="maispessoa">Juntar pessoa</button>
-    <section><h2>Bebé</h2><div class="dois" style="margin-top:14px"><label class="r">Data de nascimento<input class="campo" type="date" id="bn" data-c="bebe" data-k="nasc" value="${esc(b.nasc || '')}"></label><label class="r">Primeiro dia da introdução alimentar<input class="campo" type="date" id="bi" data-c="bebe" data-k="inicio" value="${esc(b.inicio || '')}">${b.inicio ? '' : `<span style="font-weight:400">Por confirmar. Proposta: ${curta(inicioB())}.</span>`}</label>
+    <section><h2>Bebé</h2><div class="dois" style="margin-top:14px"><label class="r">Data de nascimento<input class="campo" type="date" id="bn" data-c="bebe" data-k="nasc" value="${esc(b.nasc || '')}"></label><label class="r">Primeiro dia da introdução alimentar<input class="campo" type="date" id="bi" data-c="bebe" data-k="inicio" value="${esc(b.inicio || '')}">${b.inicio ? '' : `<span style="font-weight:400">${semData() ? 'Sem esta data nem a de nascimento, não há plano do bebé.' : `Por confirmar. Proposta: ${curta(inicioB())}.`}</span>`}</label>
       <label class="r">Alimento novo a cada<select class="campo" id="bg" data-c="bebe" data-k="gap">${[1, 2, 3, 4].map(n => `<option value="${n}" ${+b.gap === n ? 'selected' : ''}>${n === 1 ? 'dia (todos os dias)' : n + ' dias'}</option>`).join('')}</select><span style="font-weight:400">Entre dois alergénios passam sempre pelo menos 3 dias.</span></label>
       <label class="r">Pequeno-almoço do bebé<select class="campo" id="bp" data-c="bebe" data-k="peq">${[[6, 'Assim que puder ter os 4 grupos'], [7, 'A partir dos 7 meses'], [8, 'A partir dos 8 meses'], [9, 'A partir dos 9 meses'], [99, 'Ainda não']].map(([v, n]) => `<option value="${v}" ${mesPeq() === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="tog"><input type="checkbox" id="bj" data-c="bebe" data-k="dois" ${b.dois ? 'checked' : ''}><span>Já aceita bem a comida: planear 2 pratinhos por dia, almoço e jantar com a família</span></label>
       <div><label class="tog"><input type="checkbox" id="br" data-c="bebe" data-k="risco" ${b.risco ? 'checked' : ''}><span>Tem eczema, ou a família tem alergias, asma ou rinite alérgica</span></label>${b.risco ? `<label class="tog"><input type="checkbox" id="bm" data-c="bebe" data-k="medico" ${b.medico ? 'checked' : ''}><span>O médico já orientou a introdução dos alergénios</span></label>` : ''}</div></div></section>
     <section><h2>À mesa</h2><label class="tog"><input type="checkbox" id="fp" data-c="fam" data-k="peq" ${f.peq ? 'checked' : ''}><span>Planear também os pequenos-almoços</span></label><label class="tog"><input type="checkbox" id="fa" data-c="fam" data-k="almocos" ${f.almocos ? 'checked' : ''}><span>Planear também os almoços de segunda a sexta</span></label><label class="r" style="max-width:520px">Ingredientes que a família não quer, separados por vírgulas<input class="campo" id="fe" data-c="fam" data-k="evitar" value="${esc(f.evitar)}" placeholder="pimento, coentros"></label></section>
-    <section><h2>Cópia dos dados</h2><p>Serve para passar a família, o plano, os registos do bebé e as receitas para outro aparelho.</p><div class="acoes"><button class="b" id="cp-d" data-a="copiadados">Copiar os dados</button><button class="b" id="cl-d" data-a="coladados">Colar dados de outro aparelho</button></div></section>`;
+    <section><h2>Cópia dos dados</h2><p>Serve para passar a família, o plano, os registos do bebé e as receitas para outro aparelho.${modo === 'local' ? ' Os dados ficam guardados só neste navegador.' : ''}</p><div class="acoes"><button class="b" id="cp-d" data-a="copiadados">Copiar os dados</button><button class="b" id="cl-d" data-a="coladados">Colar dados de outro aparelho</button></div></section>`;
   }
 };
 const liEv = e => `<li><span><b>${e.q}</b><em>${e.ate}</em></span><span>${e.p}</span></li>`;
@@ -667,7 +669,6 @@ const acoes = {
   resto: () => { const s = V.s, era = fam().abertas, o = sugere(s, (V.sem[s] = semDe(s) + 1)); if (guardaPlano(o) && gravaSug(era?.[s] ? { [s]: null } : {})) { desenha(); toast('Preenchi o que faltava.', () => { Object.keys(o).forEach(k => grava('plan', k, null)); repoeSug(era); desenha(); }); } },
   limpa: () => { const s = V.s, o = {}, era = fam().abertas; diasSem(s).forEach(d => NL.forEach(m => { const k = d + '_' + m; if (S.plan[k]) o[k] = S.plan[k]; }));
     if (gravaSug({ [s]: {} }) && Object.keys(o).every(k => grava('plan', k, null))) { desenha(); toast('Semana vazia. Arrasta as tuas receitas.', () => { repoeSug(era); guardaPlano(o); desenha(); }); } },
-  inicio: () => { const v = $('#ini').value; if (cedo(v)) return; if (v && gravaFam(f => f.bebe.inicio = v)) { desenha(); toast(`O bebé começa a ${curta(v)}.`); } },
   dois: () => { if (gravaFam(f => f.bebe.dois = hoje())) { desenha(); toast('A partir de hoje, almoço e jantar.', () => { gravaFam(f => f.bebe.dois = null); desenha(); }); } },
   // No telemóvel, tocar num dia mostra os pratos dele por baixo; aí é que se escolhe
   vdia: x => tel.matches ? mostraDia(x.d) : abre('dia', { d: x.d }),
