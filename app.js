@@ -113,6 +113,7 @@ function conflitos(r) {
 /* ---------- plano da semana ---------- */
 const V = { v: 'semana', modo: 'semana', mes: hoje().slice(0, 7), s: seg(hoje()), duas: dif(hoje(), mais(seg(hoje()), 6)) < 5, sem: {}, q: '', t: '' };
 try { V.min = localStorage.getItem(LS + '-receitas') === 'min'; } catch { V.min = false; }
+try { V.loja = localStorage.getItem(LS + '-compras') || ''; } catch { V.loja = ''; }
 const refeicoes = d => { const f = fam(), fds = [0, 6].includes(de(d).getDay()); return [...(f.peq || S.plan[d + '_peq'] ? ['peq'] : []), ...(fds || f.almocos || S.plan[d + '_almoco'] || f.abertas?.[seg(d)]?.[d + '_almoco'] ? ['almoco'] : []), 'jantar']; };
 const SEMANA = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'], nomeD = d => SEMANA[(de(d).getDay() + 6) % 7];
 const cat = r => !r ? '' : ['leg', 'ovo', 'veg'].includes(r.t) ? 'veg' : CATS[r.t] ? r.t : 'outro';
@@ -328,7 +329,7 @@ const passou = (d, m) => d < hoje() || (d === hoje() && new Date().getHours() >=
 const deCasa = (r, d) => r.casa && r.casaD && dif(r.casaD, d) <= 14 && dif(r.casaD, d) >= -1 ? r.casa : [];
 function compras() {
   const L = {}, casa = new Set(), f = doses() / 4, ks = chaveL(), ss = semanasL(), velha = mais(ss[ss.length - 1], 6) < hoje();
-  const poe = (n, q, u, c, bb, novo) => { const i = L[semAc(n) + '|' + u] ??= { n, q: 0, u, c: SECCOES[c] ? c : 'ou' }; i.q += q; if (bb) i.bb = 1; if (novo) i.novo = 1; };
+  const poe = (n, q, u, c, bb, novo) => { const i = L[semAc(n) + '|' + u] ??= { n, q: 0, u, c: SECCOES[c] ? c : 'ou' }; i.q += q; if (bb) i.bb = 1; else i.fam = 1; if (novo) i.novo = 1; };
   ss.flatMap(planeado).forEach(({ d, m, p }) => { const r = p && (velha || !passou(d, m)) && receita(p.r); if (!r) return; deCasa(r, d).forEach(x => casa.add(x)); r.ing.forEach(([n, q, u, c]) => { if (/^agua\b/.test(semAc(n))) return; const md = Analise.MEDIDAS.includes(u); poe(n, md ? 0 : (+q || 0) * f, md ? '' : u, c); }); });
   // O bebé come do prato da família; aqui entra só o que a app manda juntar, a fruta e o lanche
   ss.flatMap(diasSem).filter(d => d >= hoje()).forEach(d => {
@@ -342,6 +343,36 @@ function compras() {
   return its.map(i => { const x = S.shop[i.k]; return { ...i, f: !!x?.f, t: x && 't' in x ? !!x.t : !!i.casa && !x?.f }; }).sort((a, b) => a.n.localeCompare(b.n, 'pt'));
 }
 const NOMESEC = { man: 'Acrescentado por ti', ...SECCOES };
+// Em casa vê-se primeiro a despensa, depois o frigorífico e o congelador; nas compras, a ordem é a da loja
+const EMCASA = ['man', 'de', 'me', 'pa', 'fl', 'fr', 'ta', 'pe', 'co', 'ou'];
+// Desenhos das secções: Lucide (licença ISC, https://lucide.dev/license), menos peixe e despensa, que são da app
+const ICOSEC = {
+  man: '<path d="M16 5H3M11 12H3M16 19H3M18 9v6M21 12h-6"/>',
+  fl: '<path d="M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7M8 15l-2.58-2.58"/>',
+  ta: '<path d="M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3"/><path d="m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5"/><circle cx="12.5" cy="8.5" r="2.5"/>',
+  pe: ICONES.peixe,
+  fr: '<path d="M8 2h8M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/>',
+  me: '<path d="M21 10.5a9 2.5 0 0 1-18 0v8a9 2.5 0 0 0 18 0z"/><path d="M21 10.5A9 2.5 25.32 0 0 4.59 3.47 9 2.5 25.32 0 0 21 10.5M3 10.5a9 2.5 0 0 1 6.527-2.405M9 16.858a31 31 0 0 0 6 0"/>',
+  pa: '<path d="M10.2 18H4.774a1.5 1.5 0 0 1-1.352-.97 11 11 0 0 1 .132-6.487M18 10.2V4.774a1.5 1.5 0 0 0-.97-1.352 11 11 0 0 0-6.486.132M18 5a4 3 0 0 1 4 3 2 2 0 0 1-2 2 10 10 0 0 0-5.139 1.42M5 18a3 4 0 0 0 3 4 2 2 0 0 0 2-2 10 10 0 0 1 1.42-5.14M8.709 2.554a10 10 0 0 0-6.155 6.155 1.5 1.5 0 0 0 .676 1.626l9.807 5.42a2 2 0 0 0 2.718-2.718l-5.42-9.807a1.5 1.5 0 0 0-1.626-.676"/>',
+  co: '<path d="m10 20-1.25-2.5L6 18M10 4 8.75 6.5 6 6M14 20l1.25-2.5L18 18M14 4l1.25 2.5L18 6M17 21l-3-6h-4M17 3l-3 6 1.5 3M2 12h6.5L10 9M20 10l-1.500 2 1.500 2M22 12h-6.500L14 15M4 10l1.500 2L4 14M7 21l3-6-1.500-3M7 3l3 6h4"/>',
+  de: ICONES.outro,
+  ou: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.730l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.730zM12 22V12M3.290 7 12 12l8.710-5M7.500 4.270l9 5.150"/>'
+};
+// Dois passos: em casa marca-se o que já há; nas compras só aparece o que falta. Cada semana começa em casa.
+const naLoja = () => V.loja === V.s;
+const datas = (a, b) => `${a.slice(0, 7) === b.slice(0, 7) ? de(a).getDate() : curta(a)} a ${curta(b)}`;
+const titSec = (c, n, x = '') => `<h2><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICOSEC[c]}</svg></span>${n}${x}</h2>`;
+const tirar = i => `<button class="b t" data-a="tiraitem" data-k="${esc(i.k)}" aria-label="Tirar ${esc(i.n)}">Tirar</button>`;
+function listaCasa(l) {
+  const peca = i => { const q = qt(i.q, i.u), sub = `${q ? `<small>${esc(q)}</small>` : ''}${i.f && !i.t ? '<small>no cesto</small>' : ''}${i.bb ? `<em>${i.fam ? 'bebé' : 'só bebé'}</em>` : ''}`;
+    return i.man ? `<div class="tem meu"><span><b>${esc(i.n)}</b>${sub ? `<span class="sub">${sub}</span>` : ''}</span>${tirar(i)}</div>`
+      : `<button class="tem ${V.agora === i.k ? 'agora' : ''}" id="h-${esc(i.k)}" data-a="tenho" data-k="${esc(i.k)}" aria-pressed="${i.t}" aria-label="Já tenho ${esc(i.n)}${q ? ', ' + esc(q) : ''}"><i class="cx" aria-hidden="true"></i><span><b>${esc(i.n)}</b>${sub ? `<span class="sub">${sub}</span>` : ''}</span></button>`; };
+  return `<div class="emcasa">${EMCASA.map(c => { const x = l.filter(i => i.c === c); return x.length ? `<div class="bloco">${titSec(c, NOMESEC[c].replace(/ \(.*/, ''))}<div class="pecas">${x.map(peca).join('')}</div></div>` : ''; }).join('')}</div>`;
+}
+function listaLoja(l) {
+  const linha = i => `<li class="${i.f ? 'f' : ''}"><label><input type="checkbox" class="cx ${V.agora === i.k ? 'agora' : ''}" id="c-${esc(i.k)}" data-c="risca" data-k="${esc(i.k)}" ${i.f ? 'checked' : ''}><span class="nm"><b>${esc(i.n)}</b>${i.bb ? ` <em>${i.novo ? 'novo do bebé' : i.fam ? 'também do bebé' : 'só do bebé'}</em>` : ''}</span>${i.q ? `<span class="qt">${esc(qt(i.q, i.u))}</span>` : ''}</label>${i.man ? tirar(i) : ''}</li>`;
+  return `<div class="colunas">${Object.entries(NOMESEC).map(([c, n]) => { const x = l.filter(i => i.c === c), r = x.filter(i => !i.f).length; return x.length ? `<div class="bloco ${r ? '' : 'pronta'}">${titSec(c, n, `<small>${r ? `<span class="so-leitor">faltam </span>${r}` : 'tudo no cesto'}</small>`)}<ul>${x.map(linha).join('')}</ul></div>` : ''; }).join('')}</div>`;
+}
 
 /* ---------- ecrãs ---------- */
 const navSem = () => { const f = mais(V.s, 6), at = seg(hoje()) === V.s; return `<div class="acoes"><button class="b i" id="s-ant" data-a="sem" data-n="-7" aria-label="Semana anterior">‹</button>${at ? '' : '<button class="b" id="s-hoje" data-a="sem" data-n="0">Esta semana</button>'}<button class="b i" id="s-seg" data-a="sem" data-n="7" aria-label="Semana seguinte">›</button></div>`; };
@@ -449,16 +480,16 @@ const ecra = {
     <section><h2>Fontes</h2><p>Consultadas em dezembro de 2026. Não substituem o pediatra: se ele te disse outra coisa, segue o pediatra.</p><ul class="fontes">${FONTES.map(([n, u]) => u ? `<li><a href="${u}">${n}</a></li>` : `<li>${n}</li>`).join('')}</ul></section>`;
   },
   compras() {
-    const l = compras(), falta = l.filter(i => !i.t), tenho = l.filter(i => i.t), fe = falta.filter(i => i.f).length, ss = semanasL(), porG = ss.filter(temSug), ini = V.s < hoje() && mais(ss[ss.length - 1], 6) >= hoje() ? hoje() : V.s;
-    const marca = i => `${esc(i.n)}${i.novo ? ' <em>novo do bebé</em>' : i.bb ? ' <em>também do bebé</em>' : ''}`;
-    return `<div class="cab"><div><h1>Lista de compras</h1><p>${curta(ini)} a ${curta(mais(ss[ss.length - 1], 6))}${l.length ? `. Falta comprar ${falta.length - fe}, já tens ${tenho.length}${fe ? `, ${fe} no cesto` : ''}.` : ''}</p></div>${navSem()}</div>
-    <div class="chips" style="margin-bottom:16px"><button class="chip" id="l-1" data-a="semanas" data-n="1" aria-pressed="${!V.duas}">Uma semana</button><button class="chip" id="l-2" data-a="semanas" data-n="2" aria-pressed="${!!V.duas}">Duas semanas</button></div>
-    ${porG.length ? `<div class="sug"><p><b>${porG.every(semPlano) && porG.length === ss.length ? 'Esta lista vem dos pratos sugeridos.' : 'Esta lista também conta com pratos sugeridos.'}</b> Se ainda quiseres trocar algum, fá-lo primeiro no <a href="#semana">Calendário</a>. Depois guarda os pratos, para a lista não mudar.</p><button class="b p" id="guarda-l" data-a="guardal">Guardar estes pratos</button></div>` : ''}
-    <p style="margin-bottom:14px">Vê o que há em casa e toca em <b>Já tenho</b>. O que ficar é para comprar.</p>
-    <form class="junta" data-f="item"><input class="campo" id="novo-item" placeholder="Acrescentar, por exemplo leite" aria-label="Acrescentar à lista" autocomplete="off"><button class="b p">Juntar</button></form>
-    <div class="colunas">${Object.entries(NOMESEC).map(([c, n]) => { const x = falta.filter(i => i.c === c); return x.length ? `<div class="bloco"><h3>${n}</h3>${x.map(i => `<div class="item ${i.f ? 'f' : ''}"><label><input type="checkbox" id="c-${esc(i.k)}" data-c="risca" data-k="${esc(i.k)}" ${i.f ? 'checked' : ''} aria-label="${esc(i.n)}, no cesto"><span>${marca(i)}<small>${esc(qt(i.q, i.u))}</small></span></label>${i.man ? `<button class="b t" data-a="tiraitem" data-k="${esc(i.k)}" aria-label="Tirar ${esc(i.n)}">Tirar</button>` : `<button class="b tenho" id="h-${esc(i.k)}" data-a="tenho" data-k="${esc(i.k)}" aria-label="Já tenho ${esc(i.n)}">Já tenho</button>`}</div>`).join('')}</div>` : ''; }).join('')}</div>
-    ${tenho.length ? `<section><h2>Já tens em casa</h2><p>Confirma se chega para a quantidade indicada.</p>${tenho.map(i => `<div class="item"><span>${marca(i)}<small>${esc(qt(i.q, i.u))}</small></span><button class="b" id="h-${esc(i.k)}" data-a="tenho" data-k="${esc(i.k)}" aria-label="Afinal falta ${esc(i.n)}">Afinal falta</button></div>`).join('')}</section>` : ''}
-    ${falta.length ? '<button class="b" id="copia" data-a="copia" style="margin-top:20px">Copiar o que falta comprar</button>' : ''}`;
+    const l = compras(), falta = l.filter(i => !i.t), tenho = l.filter(i => i.t), fe = falta.filter(i => i.f).length, r = falta.length - fe, ss = semanasL(), fim = mais(ss[ss.length - 1], 6), porG = ss.filter(temSug), ini = V.s < hoje() && fim >= hoje() ? hoje() : V.s, loja = naLoja();
+    const passo = (id, on, t, d) => `<button id="${id}" data-a="passo" data-n="${id}" aria-pressed="${on}"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</button>`;
+    const h = `<div class="cab cabc"><h1>Lista de compras</h1>${V.s === seg(hoje()) ? '' : '<button class="b" id="s-hoje" data-a="sem" data-n="0">Hoje</button>'}<div class="quando"><div class="per"><button class="b i" id="s-ant" data-a="sem" data-n="-7" aria-label="Semana anterior">‹</button><b>${datas(ini, fim)}</b><button class="b i" id="s-seg" data-a="sem" data-n="7" aria-label="Semana seguinte">›</button></div><div class="modo leve" role="group" aria-label="Quantas semanas"><button id="l-1" data-a="semanas" data-n="1" aria-pressed="${!V.duas}">1 semana</button><button id="l-2" data-a="semanas" data-n="2" aria-pressed="${!!V.duas}">2 semanas</button></div></div></div>
+    ${porG.length ? `<div class="sug"><p><b>${porG.every(semPlano) && porG.length === ss.length ? 'Esta lista vem dos pratos sugeridos.' : 'Esta lista também conta com pratos sugeridos.'}</b> Troca algum no <a href="#semana">Calendário</a>, se quiseres. Depois guarda-os, para a lista não mudar.</p><button class="b p" id="guarda-l" data-a="guardal">Guardar estes pratos</button></div>` : ''}
+    <div class="passos"><div class="modo" role="group" aria-label="Ver a lista">${passo('p-casa', !loja, 'Em casa', '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}${passo('p-loja', loja, `Nas compras${r ? ` <span class="n"><span class="so-leitor">, faltam </span>${r}</span>` : ''}`, '<path d="M4 9h16l-2 11H6zM8 9l3-6M16 9l-3-6"/>')}</div>
+      <form class="junta" data-f="item"><input class="campo" id="novo-item" placeholder="Acrescentar, por exemplo leite" aria-label="Acrescentar à lista" autocomplete="off"><button class="b">Juntar</button></form></div>`;
+    if (!l.length) return h + `<div class="nadaC"><h2>Nada para comprar nestes dias</h2><p>${fim < hoje() ? 'Não ficaram pratos guardados nesta altura.' : 'A lista faz-se sozinha com os pratos do <a href="#semana">Calendário</a>. Escolhe-os lá, ou acrescenta aqui o que precisares.'}</p></div>`;
+    if (!loja) return h + `<p class="dica">Toca no que já tens, se chegar para estes dias.<span class="so-pc"> O resto fica para comprar.</span></p>${listaCasa(l)}<button class="b p fimC" id="ir-loja" data-a="passo" data-n="p-loja" data-topo="1">${r ? `Ver o que falta comprar (${r})` : 'Ver a lista das compras'}</button>`;
+    return h + (falta.length ? `<div class="prog"><p>${r ? `<b>${fe} de ${falta.length}</b> no cesto` : '<b>Está tudo no cesto.</b>'}</p>${r ? '<button class="b" id="copia" data-a="copia">Copiar o que falta</button>' : ''}<progress max="${falta.length}" value="${fe}" aria-label="No cesto"></progress></div>${listaLoja(falta)}` : '<div class="nadaC"><h2>Não falta comprar nada</h2><p>Já tens em casa tudo o que a lista pede.</p></div>')
+      + (tenho.length ? `<div class="jatens"><p><b>Já tens em casa:</b> ${esc(lig(tenho.map(i => min1(i.n))))}.</p><button class="b" id="rever" data-a="passo" data-n="p-casa" data-topo="1">Rever</button></div>` : '');
   },
   receitas() {
     return `<div class="cab"><div><h1>Receitas</h1><p>Todas dizem o que é que o bebé pode comer delas.</p></div><div class="acoes dupla"><button class="b p" id="gerar" data-a="gerar">Cozinhar com o que tenho</button><button class="b" id="nova" data-a="juntar">Juntar receita</button></div></div>
@@ -720,7 +751,8 @@ const acoes = {
   alergia: x => { gravaFam(f => { const p = f.pessoas.find(p => p.id === x.id), l = new Set(p.al || []); l.has(x.k) ? l.delete(x.k) : l.add(x.k); p.al = [...l]; }); desenha(); },
   maispessoa: () => { gravaFam(f => f.pessoas.push({ id: uid(), n: 'Nova pessoa', t: 'crianca', dose: .75, al: [] })); desenha(); },
   tirapessoa: x => { const a = fam(); if (a.pessoas.length < 2) return toast('Tem de ficar pelo menos uma pessoa.'); if (gravaFam(f => f.pessoas = f.pessoas.filter(p => p.id !== x.id))) { desenha(); toast('Pessoa tirada.', () => { grava('settings', 'familia', a); desenha(); }); } },
-  tenho: x => { const a = S.shop[x.k], i = compras().find(i => i.k === x.k), v = !i?.t; if (grava('shop', x.k, v ? { s: chaveL(), t: true } : i?.casa ? { s: chaveL(), t: false } : null)) { desenha(); if (v) toast('Já tens. Saiu da lista de compras.', () => { grava('shop', x.k, a || null); desenha(); }); } },
+  tenho: x => { const i = compras().find(i => i.k === x.k), v = !i?.t; if (grava('shop', x.k, v ? { s: chaveL(), t: true } : i?.casa ? { s: chaveL(), t: false } : null)) { V.agora = v && x.k; desenha(); V.agora = 0; } },
+  passo: x => { V.loja = x.n === 'p-loja' ? V.s : ''; try { localStorage.setItem(LS + '-compras', V.loja); } catch { /* sem armazenamento */ } desenha(); if (x.topo) { scrollTo(0, 0); $('#' + x.n).focus({ preventScroll: true }); } },
   semanas: x => { V.duas = x.n === '2'; desenha(); },
   guardal: () => { const v = guardaSug(semanasL().filter(temSug)); if (v) { desenha(); toast('Pratos guardados.', v); } },
   tiraitem: x => { const a = S.shop[x.k]; if (grava('shop', x.k, null)) { desenha(); toast('Tirado da lista.', () => { grava('shop', x.k, a); desenha(); }); } },
@@ -730,7 +762,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 document.addEventListener('input', e => { const t = e.target; if (t.dataset.i === 'q') { V.q = t.value; $('#lista-r').innerHTML = seccoesR(); } if (t.dataset.i === 'fq') filtraF(t.value); if (t.dataset.i === 'gq') $('#glista').innerHTML = listaG(t.value); if (t.dataset.i === 'hq') { V.hq = t.value; $('#lista-h').innerHTML = cartoes(V.hq, V.hc || ''); $('#lista-h').scrollLeft = 0; } });
 document.addEventListener('change', e => {
   const t = e.target, x = t.dataset, v = t.type === 'checkbox' ? t.checked : t.value;
-  if (x.c === 'risca') { const a = S.shop[x.k]; grava('shop', x.k, a?.man ? { ...a, f: v } : a && 't' in a ? { ...a, f: v } : v ? { s: chaveL(), f: true } : null); desenha(); }
+  if (x.c === 'risca') { const a = S.shop[x.k]; grava('shop', x.k, a?.man ? { ...a, f: v } : a && 't' in a ? { ...a, f: v } : v ? { s: chaveL(), f: true } : null); V.agora = v && x.k; desenha(); V.agora = 0; }
   if (x.c === 'pessoa') { if (x.k === 'n' && !v.trim()) return pedeDesenho(); gravaFam(f => { const p = f.pessoas.find(p => p.id === x.id); if (p) p[x.k] = x.k === 'dose' ? +v : v.trim().slice(0, 40); }); pedeDesenho(); }
   if (x.c === 'bebe') { if (x.k === 'inicio' && cedo(v)) return pedeDesenho(); gravaFam(f => f.bebe[x.k] = ['gap', 'peq'].includes(x.k) ? +v : x.k === 'dois' ? (v ? hoje() : null) : v || null); pedeDesenho(); }
   if (x.c === 'fam') { gravaFam(f => f[x.k] = v); pedeDesenho(); }
