@@ -797,7 +797,19 @@ document.addEventListener('contextmenu', e => { if (arr || (prep && !prep.rato))
 document.addEventListener('dragstart', e => { if (e.target.closest?.('[data-arr]')) e.preventDefault(); });
 document.addEventListener('click', e => { if (engole) { e.preventDefault(); e.stopPropagation(); engole = false; } }, true);
 
+/* ---------- tema claro ou escuro ---------- */
+// Segue o aparelho (ou o claude.ai) até se tocar no botão; a partir daí fica a escolha, só neste navegador
+const raiz = document.documentElement, noite = matchMedia('(prefers-color-scheme:dark)');
+const escuro = () => raiz.dataset.tema ? raiz.dataset.tema === 'escuro' : raiz.dataset.theme ? raiz.dataset.theme === 'dark' : noite.matches;
+const SOL = '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>', LUA = '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>';
+function botaoTema() { const b = $('#tema'), t = `Mudar para o tema ${escuro() ? 'claro' : 'escuro'}`; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${escuro() ? SOL : LUA}</svg>`; b.title = t; b.setAttribute('aria-label', t); }
+$('#tema').addEventListener('click', () => { const t = raiz.dataset.tema = escuro() ? 'claro' : 'escuro'; try { localStorage.setItem(LS + '-tema', t); } catch { /* sem armazenamento */ } botaoTema(); });
+noite.addEventListener('change', botaoTema);
+new MutationObserver(botaoTema).observe(raiz, { attributeFilter: ['data-theme'] });
+botaoTema();
+
 /* ---------- arranque ---------- */
+$('.partilha').hidden = !window.claude; // fora do claude.ai não há botão de partilha
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ V, F, vals: F ? Object.fromEntries([...document.querySelectorAll('#folha input,#folha textarea,#folha select')].filter(e => e.id).map(e => [e.id, e.value])) : null, item: $('#novo-item')?.value }));
 const arranca = d => { if (d?.V) Object.assign(V, d.V); if (ecra[location.hash.slice(1)]) V.v = location.hash.slice(1);

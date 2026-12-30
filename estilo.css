@@ -1,8 +1,11 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#180f26);--painel:light-dark(#f5effc,#281b3e);--ink:light-dark(#2a1240,#f4eefb);--suave:light-dark(#65527b,#c0b1d8);
 --roxo:light-dark(#5e2a91,#4b2379);--acao:light-dark(#5e2a91,#cfaef8);--sobre:light-dark(#fff,#180f26);--linha:light-dark(#dccdee,#46325f);
---bebe:light-dark(#fff3bf,#3b2f0a);--cen:light-dark(#775000,#ffd95a);--amarelo:light-dark(#fcc81c,#ffd95a);--foco:light-dark(#b07800,#ffd95a);--mau:light-dark(#b3142a,#ff8b98);--bom:light-dark(#1f7a3f,#7fd79a)}
+--bebe:light-dark(#fff3bf,#3b2f0a);--cen:light-dark(#775000,#ffd95a);--amarelo:light-dark(#fcc81c,#ffd95a);--foco:light-dark(#b07800,#ffd95a);--mau:light-dark(#b3142a,#ff8b98);--bom:light-dark(#1f7a3f,#7fd79a);
+--cab:light-dark(#fff,#4b2379);--cabt:light-dark(#5e2a91,#fff);--cabl:light-dark(#dccdee,transparent)}
+/* data-theme vem do claude.ai; data-tema é a escolha feita no botão da app, e ganha */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-tema=claro]{color-scheme:light}:root[data-tema=escuro]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:92px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -11,15 +14,16 @@ h1{font-size:clamp(30px,5vw,44px)}h2{font-size:26px}h3{font-size:19px}p{margin:0
 a{color:var(--acao)}button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 .dentro,main{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
-.topo{background:var(--roxo);color:#fff;position:sticky;top:0;z-index:5}
+.topo{background:var(--cab);color:var(--cabt);box-shadow:0 1.5px var(--cabl);position:sticky;top:0;z-index:5}
 .topo .dentro{display:flex;align-items:center;gap:20px;min-height:72px}
-.marca{display:flex;align-items:center;gap:11px;min-height:44px;color:#fff;text-decoration:none;font-size:22px;font-weight:700;white-space:nowrap}.marca img{display:block;flex:none;height:56px;width:auto}
+.marca{display:flex;align-items:center;gap:11px;min-height:44px;color:inherit;text-decoration:none;font-size:22px;font-weight:700;white-space:nowrap}.marca img{display:block;flex:none;height:56px;width:auto}
 nav{display:flex;gap:4px;margin-left:auto}
-nav a{display:flex;align-items:center;gap:7px;color:#fff;text-decoration:none;padding:0 12px;min-height:44px;border-radius:10px;font-weight:500}
+nav a{display:flex;align-items:center;gap:7px;color:inherit;text-decoration:none;padding:0 12px;min-height:44px;border-radius:10px;font-weight:500}
 nav a[aria-current]{background:#ffd95a;color:#5e2a91}
-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tema{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-inline:-12px;padding:0;border:0;border-radius:10px;background:none;cursor:pointer}
+nav svg,.tema svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 @media(min-width:761px) and (max-width:920px){.topo .dentro{gap:12px}.marca{font-size:19px;gap:8px}.marca img{height:48px}nav{gap:0}nav a{gap:5px;padding-inline:8px}}
-.partilha{--claude-color:#fff;--claude-background:transparent}
+.partilha{--claude-color:var(--cabt);--claude-background:transparent}
 .aviso{background:var(--bebe);padding:6px max(16px,3vw);text-align:center;font-size:15px}
 main{padding-block:28px 96px}
 .carregar{padding:60px 0;color:var(--suave);text-align:center}.carregar img{display:block;margin:0 auto 16px;border-radius:28px}
@@ -239,9 +243,9 @@ dialog::backdrop{background:#180a2899}
  .fita{bottom:calc(61px + env(safe-area-inset-bottom,0px));margin-inline:calc(-1*max(16px,3vw));padding:9px 0 8px;box-shadow:0 -8px 18px #180a2814}.fita .rcab{margin:0 0 8px;padding-inline:max(16px,3vw);flex-wrap:nowrap;gap:10px}.fita .rcab h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.fita .rcab .campo,.seta{display:none}.fita .cartoes{margin:0;padding-inline:max(16px,3vw);scroll-padding-inline:16px;gap:8px}.fita .rc>b{font-size:15.5px}.fita .chip,.fita #todas{min-height:40px;padding-block:4px}
  .aberta .rcab .campo{flex:1 1 100%;order:3}.aberta .rcab .chips{flex:1 1 100%;order:4}.aberta .rcab h2{flex:1}
  .aberta .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rt svg{width:24px;height:24px}.rt{gap:6px;padding-left:9px}.rc>b{font-size:16px;padding-inline:10px}.rc>small{padding-inline:10px}
- nav{position:fixed;inset:auto 0 0;background:var(--roxo);justify-content:space-around;padding:6px 6px max(6px,env(safe-area-inset-bottom,0px));gap:2px;z-index:6}
+ nav{position:fixed;inset:auto 0 0;background:var(--cab);box-shadow:0 -1.5px var(--cabl);justify-content:space-around;padding:6px 6px max(6px,env(safe-area-inset-bottom,0px));gap:2px;z-index:6}
  nav a{flex:1;flex-direction:column;gap:2px;font-size:13px;padding:5px 2px;justify-content:center}
- .topo .dentro{min-height:62px}.marca img{height:48px}.partilha{margin-left:auto}
+ .topo .dentro{min-height:62px}.marca img{height:48px}.tema{margin-left:auto}
  #toast{bottom:88px}main{padding-top:20px}[data-v=semana] main{padding-top:10px;padding-bottom:76px}
  .bebetopo,.dois{grid-template-columns:minmax(0,1fr)}
  .lista>li{grid-template-columns:minmax(0,1fr)}.hist>li{grid-template-columns:5em minmax(0,1fr) auto}

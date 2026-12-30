@@ -12,6 +12,7 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 - Notas de 1 a 5 estrelas por pessoa, que mudam as sugestões da semana.
 - "Cozinhar com o que tenho": escolhe ingredientes, copia o pedido para o ChatGPT e cola a resposta na app.
 - Lista de compras com quantidades e o botão "Já tenho".
+- Tema claro ou escuro: segue o aparelho até tocares no botão do sol ou da lua, no cabeçalho.
 
 ## Usar
 

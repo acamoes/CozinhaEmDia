@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>Cozinha em Dia</title>
-<meta name="claude:search" content="Planeador de refeições da família em português: calendário semanal e mensal de almoços e jantares, com a introdução alimentar do bebé ao lado de cada dia. Regista alimentos novos e reações, junta e avalia receitas, verifica-as para o bebé, faz a lista de compras e cria um pedido de receitas com o que há em casa. Roxo, com o bebé em amarelo. Meal planner, ementa semanal, baby weaning tracker.">
+<meta name="claude:search" content="Planeador de refeições da família em português: calendário semanal e mensal de almoços e jantares, com a introdução alimentar do bebé ao lado de cada dia. Regista alimentos novos e reações, junta e avalia receitas, verifica-as para o bebé, faz a lista de compras e cria um pedido de receitas com o que há em casa. Roxo, com o bebé em amarelo, em tema claro ou escuro. Meal planner, ementa semanal, baby weaning tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{const t=localStorage.getItem('cozinha-em-dia-tema');if(t)document.documentElement.dataset.tema=t}catch{}</script>
 <link rel="icon" type="image/png" sizes="48x48" href="img/separador.png">
 <link rel="icon" type="image/png" sizes="512x512" href="img/icone-512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="img/icone-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Figtree:wght@400;500;600&display=swap">
 <!-- Mudar o ?v= em todas as linhas a cada versão, para o navegador não misturar ficheiros antigos com novos. -->
-<link rel="stylesheet" href="estilo.css?v=20261230e">
+<link rel="stylesheet" href="estilo.css?v=20261230f">
 </head>
 <body>
 <header class="topo">
@@ -23,6 +24,7 @@
       <a href="#receitas" data-v="receitas"><svg viewBox="0 0 24 24"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 6V3M15 6V3"/></svg>Receitas</a>
       <a href="#familia" data-v="familia"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M2 20c0-8 12-8 12 0M14 16c3-3 8-1 8 4"/></svg>Família</a>
     </nav>
+    <button class="tema" id="tema" type="button"></button>
     <claude-share class="partilha"></claude-share>
   </div>
 </header>
@@ -30,8 +32,8 @@
 <main id="main"><p class="carregar"><img src="img/icone-180.png" alt="" width="132" height="132">A abrir o plano da família…</p></main>
 <dialog id="folha" aria-labelledby="folha-t"></dialog>
 <div id="toast" role="status" aria-live="polite" hidden><span></span><button type="button">Anular</button></div>
-<script src="dados.js?v=20261230e"></script>
-<script src="analise.js?v=20261230e"></script>
-<script src="app.js?v=20261230e"></script>
+<script src="dados.js?v=20261230f"></script>
+<script src="analise.js?v=20261230f"></script>
+<script src="app.js?v=20261230f"></script>
 </body>
 </html>
