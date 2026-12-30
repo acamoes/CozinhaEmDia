@@ -178,7 +178,8 @@ function mesesEm(d) {
   const n = de(nasc), x = de(d); return Math.max(0, (x.getFullYear() - n.getFullYear()) * 12 + x.getMonth() - n.getMonth() - (x.getDate() < n.getDate() ? 1 : 0));
 }
 // Por omissão, começa no dia em que faz 6 meses
-function seisM() { const n = fam().bebe.nasc; if (!n) return null; const x = de(n), y = new Date(x.getFullYear(), x.getMonth() + 6, 1), u = new Date(y.getFullYear(), y.getMonth() + 1, 0).getDate(); y.setDate(Math.min(x.getDate(), u)); return iso(y); }
+const seisM = () => fam().bebe.nasc ? fazM(fam().bebe.nasc, 6) : null;
+function fazM(nasc, n) { const x = de(nasc), y = new Date(x.getFullYear(), x.getMonth() + n, 1), u = new Date(y.getFullYear(), y.getMonth() + 1, 0).getDate(); y.setDate(Math.min(x.getDate(), u)); return iso(y); }
 // Sem data de nascimento, sem primeiro dia e sem registos não há plano do bebé: o início fica num dia que nunca chega
 const semData = () => { const b = fam().bebe; return !b.inicio && !b.nasc && !Object.keys(S.tries).length; };
 const inicioB = () => { const b = fam().bebe, x = seisM(); return semData() ? '9999-01-01' : b.inicio || (x && x > hoje() ? x : mais(hoje(), 1)); };
@@ -497,24 +498,111 @@ const ecra = {
     <div class="filtros"><input class="campo" type="search" id="q" data-i="q" placeholder="Procurar prato ou ingrediente" aria-label="Procurar" value="${esc(V.q)}"><div class="chips" id="chips-r">${chipsR()}</div></div><div id="lista-r">${seccoesR()}</div>`;
   },
   familia() {
-    const f = fam(), b = f.bebe;
-    return `<div class="cab"><div><h1>Família</h1><p>As doses acertam as quantidades da lista de compras.</p></div></div>
-    ${f.pessoas.map(p => `<div class="pess"><div class="lin"><label class="r">Nome<input class="campo" id="pn-${esc(p.id)}" data-c="pessoa" data-id="${esc(p.id)}" data-k="n" value="${esc(p.n)}"></label><label class="r">Idade<input class="campo" id="pi-${esc(p.id)}" inputmode="numeric" data-c="pessoa" data-id="${esc(p.id)}" data-k="i" value="${esc(p.i ?? '')}" placeholder="${p.t === 'adulto' ? 'adulto' : 'anos'}"></label><label class="r">Dose<select class="campo" id="pd-${esc(p.id)}" data-c="pessoa" data-id="${esc(p.id)}" data-k="dose">${[[.5, 'Meia'], [.75, 'Três quartos'], [1, 'Inteira'], [1.25, 'Reforçada']].map(([v, n]) => `<option value="${v}" ${+p.dose === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button class="b t" data-a="tirapessoa" data-id="${esc(p.id)}" aria-label="Tirar ${esc(p.n)}">Tirar</button></div>
-      <details id="da-${esc(p.id)}" ${abertos.has('da-' + p.id) ? 'open' : ''}><summary>${p.al?.length ? 'Alergias: ' + esc(lig(p.al.map(a => min1(ALERGENIOS[a] || a)))) : 'Sem alergias. Alterar'}</summary><div class="chips">${chipsAl(p.al, 'alergia', p.id)}</div></details></div>`).join('')}
-    <button class="b" id="mais-p" data-a="maispessoa">Juntar pessoa</button>
-    <section><h2>Bebé</h2><div class="dois" style="margin-top:14px"><label class="r">Data de nascimento<input class="campo" type="date" id="bn" data-c="bebe" data-k="nasc" value="${esc(b.nasc || '')}"></label><label class="r">Primeiro dia da introdução alimentar<input class="campo" type="date" id="bi" data-c="bebe" data-k="inicio" value="${esc(b.inicio || '')}">${b.inicio ? '' : `<span style="font-weight:400">${semData() ? 'Sem esta data nem a de nascimento, não há plano de alimentos novos.' : `Por confirmar. Proposta: ${curta(inicioB())}.`}</span>`}</label>
-      <label class="r">Alimento novo a cada<select class="campo" id="bg" data-c="bebe" data-k="gap">${[1, 2, 3, 4].map(n => `<option value="${n}" ${+b.gap === n ? 'selected' : ''}>${n === 1 ? 'dia (todos os dias)' : n + ' dias'}</option>`).join('')}</select><span style="font-weight:400">Entre dois alergénios passam sempre pelo menos 3 dias.</span></label>
-      <label class="r">Pequeno-almoço do bebé<select class="campo" id="bp" data-c="bebe" data-k="peq">${[[6, 'Assim que puder ter os 4 grupos'], [7, 'A partir dos 7 meses'], [8, 'A partir dos 8 meses'], [9, 'A partir dos 9 meses'], [99, 'Ainda não']].map(([v, n]) => `<option value="${v}" ${mesPeq() === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="tog"><input type="checkbox" id="bj" data-c="bebe" data-k="dois" ${b.dois ? 'checked' : ''}><span>Já aceita bem a comida: planear 2 pratinhos por dia, almoço e jantar com a família</span></label>
-      <div><label class="tog"><input type="checkbox" id="br" data-c="bebe" data-k="risco" ${b.risco ? 'checked' : ''}><span>Tem eczema, ou a família tem alergias, asma ou rinite alérgica</span></label>${b.risco ? `<label class="tog"><input type="checkbox" id="bm" data-c="bebe" data-k="medico" ${b.medico ? 'checked' : ''}><span>O médico já orientou a introdução dos alergénios</span></label>` : ''}</div></div></section>
-    <section><h2>À mesa</h2><label class="tog"><input type="checkbox" id="fp" data-c="fam" data-k="peq" ${f.peq ? 'checked' : ''}><span>Planear também os pequenos-almoços</span></label><label class="tog"><input type="checkbox" id="fa" data-c="fam" data-k="almocos" ${f.almocos ? 'checked' : ''}><span>Planear também os almoços de segunda a sexta</span></label><label class="r" style="max-width:520px">Ingredientes que a família não quer, separados por vírgulas<input class="campo" id="fe" data-c="fam" data-k="evitar" value="${esc(f.evitar)}" placeholder="pimento, coentros"></label></section>
-    <section><h2>Cópia dos dados</h2><p>Serve para passar a família, o plano, os registos do bebé e as receitas para outro aparelho.${modo === 'local' ? ' Os dados ficam guardados só neste navegador.' : ''}</p><div class="acoes"><button class="b" id="cp-d" data-a="copiadados">Copiar os dados</button><button class="b" id="cl-d" data-a="coladados">Colar dados de outro aparelho</button></div></section>`;
+    const f = fam(), b = f.bebe, m = mesesEm(hoje()), sem = semData(), ad = f.pessoas.filter(p => p.t === 'adulto').length, cr = f.pessoas.length - ad, L = linhasB(), ev = listaEv(), fora = foraEv();
+    const linha = (k, cl = '') => `<li class="${cl}"><button class="def" id="b-${k}" data-a="mudaB" data-k="${k}"><span><small>${L[k].l}</small><b>${esc(L[k].v)}</b>${L[k].n ? `<span class="${L[k].mau ? 'mau' : ''}">${esc(L[k].n)}</span>` : ''}</span>${LAPIS}<span class="so-leitor">Alterar</span></button></li>`;
+    const datas = ['nasc', 'inicio', 'peq'], at = datas.findIndex(k => !L[k].d || L[k].d > hoje()), agora = `<li class="hj"><b>Hoje</b>${m == null ? '' : ` ${m} ${m === 1 ? 'mês' : 'meses'}`}</li>`;
+    const refs = (id, n, nota, on, k, qual) => `<${k ? 'label' : 'div'} class="ln"><span><b>${n}</b><small>${nota}</small></span><span class="d7" aria-hidden="true">${SEMANA.map((_, i) => `<i class="${on(i) ? 'on' : ''}"></i>`).join('')}</span>${k ? `<input class="int" type="checkbox" role="switch" id="${id}" data-c="fam" data-k="${k}" aria-label="${qual}" ${f[k] ? 'checked' : ''}>` : '<span class="sempre">Sempre</span>'}</${k ? 'label' : 'div'}>`;
+    return `<div class="cab"><div><h1>Família</h1><p>${esc(lig([ad ? `${ad} ${ad === 1 ? 'adulto' : 'adultos'}` : '', cr ? `${cr} ${cr === 1 ? 'criança' : 'crianças'}` : '', m == null ? 'um bebé' : `um bebé de ${m} ${m === 1 ? 'mês' : 'meses'}`].filter(Boolean)))}. Toca no que quiseres alterar.</p></div></div>
+    <div class="fa">
+    <section class="fa-p" aria-labelledby="fa-p"><h2 id="fa-p">À mesa</h2>
+      <ul class="gente">${f.pessoas.map(p => `<li><button class="pes" id="p-${esc(p.id)}" data-a="pessoa" data-id="${esc(p.id)}">${pratoD(+p.dose)}<span><b>${esc(p.n)}</b><small>${esc(idadeP(p))}, ${doseP(p)}</small>${p.al?.length ? `<small class="mau">${p.al.length === 1 ? 'Alergia' : 'Alergias'}: ${esc(lig(p.al.map(a => min1(ALERGENIOS[a] || a))))}</small>` : ''}</span>${LAPIS}<span class="so-leitor">Alterar</span></button></li>`).join('')}
+      <li><button class="pes nova" id="mais-p" data-a="pessoa">${pratoD(0)}<b>Juntar pessoa</b></button></li></ul>
+      <p class="fa-n">Ao todo, <b>${num(doses())} ${doses() === 1 ? 'dose' : 'doses'}</b>. É o que acerta as quantidades da lista de compras.</p></section>
+    <section class="fa-b" aria-labelledby="fa-b"><div class="fa-bt"><h2 id="fa-b">Bebé</h2><a href="#bebe">Ver o plano dele</a></div>
+      ${sem ? '<div class="semd"><p>Sem estas datas não há plano de alimentos novos. Basta uma: a de nascimento, ou o primeiro dia da introdução alimentar.</p><button class="b c" id="b-poe" data-a="mudaB" data-k="nasc">Pôr a data de nascimento</button></div>' : ''}
+      <ul class="tempo">${datas.map((k, i) => (i === at && !sem ? agora : '') + linha(k, L[k].d && L[k].d <= hoje() ? 'foi' : '')).join('')}${at < 0 && !sem ? agora : ''}</ul>
+      <ul class="defs">${['gap', 'dois', 'risco'].map(k => linha(k)).join('')}</ul></section>
+    <section class="fa-r" aria-labelledby="fa-r"><h2 id="fa-r">Refeições a planear</h2>
+      <div class="plan7"><div class="ln ld" aria-hidden="true"><span></span><span class="d7">${SEMANA.map(n => `<span>${n[0]}</span>`).join('')}</span><span></span></div>
+      ${refs('fp', 'Pequeno-almoço', f.peq ? 'todos os dias' : 'não entra no plano', () => f.peq, 'peq', 'Planear os pequenos-almoços')}
+      ${refs('fa', 'Almoço', f.almocos ? 'todos os dias' : 'só ao fim de semana', i => i > 4 || f.almocos, 'almocos', 'Planear os almoços de segunda a sexta')}
+      ${refs('', 'Jantar', 'todos os dias', () => true)}</div></section>
+    <section class="fa-e" aria-labelledby="ev-t"><h2 id="ev-t">Ingredientes de fora</h2><p>O que a família não quer. As receitas que levam algum deles não são sugeridas.</p>
+      ${ev.length ? `<ul class="chips evs">${ev.map((e, i) => `<li><button class="chip" id="ev-${i}" data-a="tiraev" data-n="${i}" aria-label="Tirar ${esc(e)} desta lista">${esc(e)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></li>`).join('')}</ul>` : ''}
+      <form class="junta" data-f="evitar"><input class="campo" id="ev-n" aria-labelledby="ev-t" maxlength="60" autocomplete="off" placeholder="${ev.length ? 'Outro ingrediente' : 'Por exemplo, pimento'}"><button class="b">Juntar</button></form>
+      ${ev.length ? `<p class="fa-n">${fora ? `${fora === 1 ? 'Uma receita fica' : fora + ' receitas ficam'} de fora das sugestões.` : 'Nenhuma receita leva estes ingredientes.'}</p>` : ''}</section>
+    <section class="fa-d" aria-labelledby="fa-d"><div><h2 id="fa-d">Cópia dos dados</h2><p>Serve para passar a família, o plano, os registos do bebé e as receitas para outro aparelho.${modo === 'local' ? ' <b>Os dados ficam guardados só neste navegador.</b>' : ''}</p></div><div class="acoes"><button class="b" id="cp-d" data-a="copiadados">Copiar os dados</button><button class="b" id="cl-d" data-a="coladados">Colar dados de outro aparelho</button></div></section></div>`;
   }
 };
 const liEv = e => `<li><span><b>${e.q}</b><em>${e.ate}</em></span><span>${e.p}</span></li>`;
 const origem = (d, a) => { const tem = (x, m) => prato(x, m)?.bf.includes(a), v = mais(d, -1); return tem(v, 'jantar') ? prato(v, 'jantar').n + ', na véspera' : tem(d, 'peq') ? prato(d, 'peq').n : prato(d, 'almoco')?.n || ''; };
-const abertos = new Set();
-const chipsAl = (sel = [], a, id) => Object.entries(ALERGENIOS).map(([k, n]) => `<button type="button" class="chip" id="${a}-${esc(id)}-${k}" data-a="${a}" data-id="${esc(id)}" data-k="${k}" aria-pressed="${(sel || []).includes(k)}">${n}</button>`).join('');
+// Página Família: ler é o normal; cada coisa altera-se numa folha à parte e só muda ao guardar
+const longa = s => fmt(s, { day: 'numeric', month: 'long', year: 'numeric' }), num = n => n.toLocaleString('pt-PT', { maximumFractionDigits: 2 });
+const LAPIS = '<svg class="lapis" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4.500L16 4.500l3.500 3.500L9.500 18zM13.500 7l3.500 3.500"/></svg>';
+const DOSES = [[.5, 'Meia', 'meia dose'], [.75, 'Três quartos', 'três quartos de dose'], [1, 'Inteira', 'dose inteira'], [1.25, 'Reforçada', 'dose reforçada']];
+const doseP = p => DOSES.find(d => d[0] === +p.dose)?.[2] || `${num(+p.dose || 0)} doses`;
+// O lugar de cada um à mesa: a dose vê-se na parte do prato que está cheia
+const pratoD = n => { const a = Math.min(n, 1) * 2 * Math.PI, r = 11; return `<svg class="pda" viewBox="0 0 58 40" aria-hidden="true"><path class="talher" d="M3 5v7a3.500 3.500 0 0 0 7 0V5M6.500 5v30M52 35V5c4 3 4.500 10 3 16h-3"/><circle class="bordo" cx="30" cy="20" r="17"/>${!n ? '<path d="M30 14v12M24 20h12"/>' : n >= 1 ? `<circle class="comida" cx="30" cy="20" r="${n > 1 ? 15 : r}"/>` : `<path class="comida" d="M30 20V${20 - r}A${r} ${r} 0 ${n > .5 ? 1 : 0} 1 ${(30 + r * Math.sin(a)).toFixed(2)} ${(20 - r * Math.cos(a)).toFixed(2)}z"/>`}</svg>`; };
+const idadeP = p => { const i = String(p.i ?? '').trim(), t = /^\d+$/.test(i) ? `${i} ${i === '1' ? 'ano' : 'anos'}` : i; return p.t === 'adulto' ? 'Adulto' + (t ? ', ' + t : '') : t || 'Criança'; };
+const listaEv = () => String(fam().evitar || '').split(',').map(x => x.trim()).filter(Boolean);
+const foraEv = () => receitas().filter(r => conflitos(r).some(c => c.startsWith('a evitar: '))).length;
+// Definições do bebé: [valor guardado, nome, explicação]
+const OPB = {
+  gap: [['1', 'Todos os dias', 'Nos dias de alergénio, a novidade é só ele.'], ['2', 'De 2 em 2 dias', ''], ['3', 'De 3 em 3 dias', ''], ['4', 'De 4 em 4 dias', '']],
+  peq: [['6', 'Assim que puder ter os 4 grupos', 'Ferro, vitamina C, energia e gordura.'], ['7', 'A partir dos 7 meses', ''], ['8', 'A partir dos 8 meses', ''], ['9', 'A partir dos 9 meses', ''], ['99', 'Ainda não', '']],
+  dois: [['1', 'Um, ao almoço', 'O almoço do próprio dia, ou o que guardaste do jantar da véspera.'], ['2', 'Dois, ao almoço e ao jantar', 'Quando já aceita bem a comida. Janta com a família, com o que já provou.']],
+  risco: [['nao', 'Não', ''], ['sim', 'Sim, e ainda não falámos com o médico', 'Os alergénios ficam em pausa até haver orientação.'], ['medico', 'Sim, e o médico já orientou os alergénios', 'Os alergénios entram no plano.']]
+};
+const valB = k => { const b = fam().bebe; return k === 'gap' ? String(+b.gap) : k === 'peq' ? String(mesPeq()) : k === 'dois' ? (b.dois ? '2' : '1') : k === 'risco' ? (!b.risco ? 'nao' : b.medico ? 'medico' : 'sim') : b[k] || ''; };
+const poeB = (b, k, v) => { if (k === 'gap' || k === 'peq') b[k] = +v; else if (k === 'dois') b.dois = v === '2' ? b.dois || hoje() : null; else if (k === 'risco') { b.risco = v === 'nao' ? null : true; b.medico = v === 'medico' ? true : null; } else b[k] = v || null; };
+// Como cada definição se lê na página: l = nome, v = valor, n = nota, d = dia em que acontece
+function linhasB() {
+  const b = fam().bebe, sem = semData(), ini = sem ? null : inicioB(), n = ini && dif(hoje(), ini), op = k => OPB[k].find(o => o[0] === valB(k))?.[1] || valB(k);
+  const quando = !ini ? '' : n > 1 ? `Faltam ${n} dias` : n === 1 ? 'É amanhã' : n === 0 ? 'É hoje' : n === -1 ? 'Começou ontem' : `Começou há ${-n} dias`;
+  const dp = b.nasc && mesPeq() < 99 ? [fazM(b.nasc, mesPeq()), ini].sort().pop() : null, com = fam().pessoas.filter(p => p.al?.length).map(p => p.n);
+  return {
+    nasc: { l: 'Data de nascimento', v: b.nasc ? longa(b.nasc) : 'Por indicar', n: b.nasc || mesesEm(hoje()) == null ? '' : 'A idade é aproximada até pores a data.', d: b.nasc },
+    inicio: { l: 'Primeiro dia da introdução alimentar', v: ini ? longa(ini) : 'Por indicar', n: !ini ? '' : b.inicio ? quando + (n > 0 && ini === seisM() ? '. Nesse dia faz 6 meses.' : '') : 'Proposta da app, por confirmar', d: ini },
+    peq: { l: 'Pequeno-almoço do bebé', v: op('peq'), n: dp && mesPeq() > 6 ? `${dp <= hoje() ? 'Desde' : dp > fazM(b.nasc, mesPeq()) ? 'A partir de' : `Faz ${mesPeq()} meses a`} ${longa(dp)}` : '', d: dp },
+    gap: { l: 'Alimento novo', v: op('gap'), n: 'Entre dois alergénios passam sempre pelo menos 3 dias.' },
+    dois: { l: 'Pratinhos por dia', v: op('dois'), n: b.dois ? `Desde ${longa(b.dois)}` : 'Quando aceitar bem a comida, passa a dois.' },
+    risco: { l: 'Eczema no bebé, ou alergias, asma ou rinite na família', v: !b.risco ? 'Não' : b.medico ? 'Sim, com orientação do médico' : 'Sim, alergénios em pausa', n: b.risco ? b.medico ? '' : 'A app não propõe alergénios até o médico orientar.' : com.length ? `Há alergias na família (${lig(com)}). Confirma esta resposta.` : '', mau: b.risco ? !b.medico : com.length > 0 }
+  };
+}
+// Faz as contas com uma definição do bebé ainda por guardar e volta a pôr tudo como estava
+function comBebe(k, v, f) {
+  const era = S.settings.familia, x = structuredClone(fam()); poeB(x.bebe, k, v); S.settings.familia = x; solta();
+  try { return f(); } finally { if (era) S.settings.familia = era; else delete S.settings.familia; solta(); }
+}
+function contasB() {
+  if (semData()) return {};
+  const B = bebe(), c = Object.entries(B.cal), ja = Object.keys(B.intro).length, al = c.find(([, x]) => x.some(i => A[i].al)), pausa = 'em pausa', ini = B.inicio > hoje() ? B.inicio : hoje();
+  const ds = [...new Set(CEDO.map(i => A[i].al))].filter(g => !B.alr.has(g)).map(g => ALIMENTOS.filter(a => a.al === g && B.sim[a.id]).map(a => B.sim[a.id]).sort()[0]), fim = [...ds].sort().pop();
+  let pq = mesPeq() === 99 ? 'ainda não' : '';
+  for (let i = 0; !pq && i < 200; i++) { const d = mais(ini, i); if (peqB(d) && pequenoB(d, ementa(d))) pq = curta(d); }
+  return {
+    [ja ? 'Próximo alimento novo' : 'Primeira refeição']: c[0] ? curta(c[0][0]) : 'tudo provado',
+    [ps1(B) ? 'Próximo alergénio' : 'Primeiro alergénio']: B.travaAl ? pausa : al ? `${curta(al[0])}, ${curtoA(al[1].find(i => A[i].al))}` : 'todos provados',
+    'Todos os alergénios provados': B.travaAl ? pausa : ds.every(Boolean) ? (fim && fim >= hoje() ? 'até ' + curta(fim) : 'já provados') : 'sem data prevista',
+    'Alimentos novos em 30 dias': String(c.filter(([d]) => c[0] && dif(c[0][0], d) < 30).reduce((s, [, x]) => s + x.length, 0)),
+    'Primeiro pequeno-almoço': pq || 'sem data prevista'
+  };
+}
+const ps1 = B => B.ps.some(t => A[t.a].al);
+const SAIB = { nasc: ['Primeira refeição', 'Primeiro pequeno-almoço'], inicio: ['Primeira refeição', 'Primeiro alergénio', 'Todos os alergénios provados'], gap: ['Alimentos novos em 30 dias'], peq: ['Primeiro pequeno-almoço'], risco: ['Primeiro alergénio', 'Próximo alergénio', 'Todos os alergénios provados'], dois: [] };
+// O que não deixa guardar uma data
+function erroB(k, v) {
+  if (!v || !['nasc', 'inicio'].includes(k)) return '';
+  const b = fam().bebe, n = k === 'nasc' ? v : b.nasc, i = k === 'inicio' ? v : b.inicio;
+  if (k === 'nasc' && v > hoje()) return 'Este dia ainda não chegou. Confirma o ano.';
+  if (Math.abs(dif(k === 'inicio' && n ? n : hoje(), v)) > 1096) return 'Confirma o ano.';
+  if (n && i && dif(n, i) < 119) return k === 'inicio' ? 'Antes das 17 semanas o bebé só deve beber leite. Escolhe um dia mais tarde.' : `Com esta data, o primeiro dia da introdução alimentar (${longa(i)}) ficava antes das 17 semanas. Muda primeiro esse dia.`;
+  return '';
+}
+const lerB = () => $('#bf') ? $('#bf').value : $('#folha input[name=bo]:checked')?.value ?? valB(F.arg.k);
+// Mostra, antes de guardar, o que a escolha faz ao plano
+function mostraB() {
+  const { k } = F.arg, v = lerB(), er = erroB(k, v), h = $('#bh'), s6 = seisM(), dia = v && !er ? mai1(fmt(v, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '. ' : '';
+  if (h) {
+    h.className = er ? 'erro' : '';
+    h.textContent = er || (k === 'nasc' ? (v ? comBebe(k, v, () => { const m = mesesEm(hoje()), s = seisM(); return `${dia}Tem ${m} ${m === 1 ? 'mês' : 'meses'} e ${s > hoje() ? 'faz' : 'fez'} 6 meses a ${longa(s)}.`; }) : 'Sem esta data, a app não sabe a idade dele.')
+      : !v ? (s6 ? `Sem data, a app conta com ${longa(comBebe(k, '', inicioB))}.` : 'Sem esta data nem a de nascimento, não há plano de alimentos novos.')
+      : dia + (!s6 ? '' : v === s6 ? 'É o dia em que faz 6 meses.' : v < s6 ? 'Ainda não tem 6 meses nesse dia: confirma com o pediatra.' : ''));
+  }
+  const t = $('#bv'); if (!t) return; if (er) { t.innerHTML = ''; return; }
+  const a = contasB(), d = comBebe(k, v, contasB), ks = [...new Set([...Object.keys(a), ...Object.keys(d)])], mudou = ks.some(x => a[x] !== d[x]), l = ks.filter(x => a[x] !== d[x] || SAIB[k].includes(x));
+  t.innerHTML = !l.length ? (Object.keys(d).length ? '' : '<p>Sem datas não há plano de alimentos novos.</p>') : `<h3>${mudou ? 'O que muda no plano' : 'O plano agora'}</h3><dl>${l.map(x => `<div class="${a[x] !== d[x] ? 'mudou' : ''}"><dt>${x}</dt><dd>${a[x] === d[x] ? d[x] : `${a[x] ? `<s><span class="so-leitor">Era </span>${a[x]}</s> ` : ''}<b>${d[x] ? `<span class="so-leitor">passa a </span>${d[x]}` : 'sem plano'}</b>`}</dd></div>`).join('')}</dl>${mudou ? '<p>Os pratos guardados no calendário e os registos do bebé ficam como estão.</p>' : ''}`;
+}
 const notaAl = a => a.al ? `<p class="nota"><b>Alergénio: ${min1(ALERGENIOS[a.al])}</b><span>Muito pouco da primeira vez, em casa e de dia. Fica por perto, não estreies mais nada nesse dia e espera 3 dias até ao próximo alergénio. Se o bebé tem eczema grave ou outra alergia, fala antes com o médico.</span></p>` : '';
 const botoesRes = (id, d) => Object.entries(RES).map(([k, n]) => `<button class="b ${k === 'gostou' ? 'c' : k === 'reacao' ? 'm' : ''}" data-a="regista" data-id="${id}" data-r="${k}" data-d="${d}">${n}</button>`).join('');
 // Página Receitas: uma secção por tipo de prato, pela ordem do dia. As sopas têm a sua, seja qual for o tipo.
@@ -564,6 +652,17 @@ const folha = {
     const dia = `<div class="bb folhab">${diaBebe(d).replace(/<button class="b t" id="s-.*?<\/button>/, '')}</div>`; if (!e || !e.alm.length) return [tt, dia]; const f = faseEm(d);
     return [tt, `${dia}<h3>Como servir</h3><p>${f.textura}</p><p class="nota"><b>Sempre sentado direito e com um adulto ao lado.</b><span>Cada alimento separado no prato, sem sal. Prova tu primeiro: se não se esmaga entre a língua e o céu da boca, coze mais.</span>${[...new Set([e.x.r, pequenoB(d, e) && prato(d, 'peq'), jantarB(d, e)?.r].filter(Boolean))].filter(r => avisosR(r).length).map(r => `<span><b>${esc(r.n)}.</b> ${esc(avisosR(r).join(' '))}</span>`).join('')}</p>${textoEmenta(e, d).map(([k, , , l]) => `<h3>${k}</h3><ul class="lista">${l.map(a => `<li><b>${esc(k !== 'Almoço' && k !== 'Jantar' ? mai1(curtoA(a)) : mai1(nPr(a)))}${e.novos.includes(a) ? ' (novo)' : ''}</b><span>${esc(A[a].como)}</span></li>`).join('')}</ul>`).join('')}`]; },
   reacao: ({ id }) => ['Reação registada', `<p class="nota mau"><b>Dificuldade em respirar, inchaço dos lábios, língua ou garganta, ou bebé muito mole: liga já 112.</b></p><p>Para já de dar ${esc(lig(id.split(',').map(curtoA)))}.${id.includes(',') ? ' Como foram provados juntos, só o médico pode ajudar a perceber qual deles foi.' : ''} Se forem manchas, comichão, vómitos ou diarreia, fala com o médico ou com o SNS 24: <a href="tel:808242424">808 24 24 24</a>.</p><p>A app tirou ${A[id]?.al ? `todos os alimentos com ${esc(min1(ALERGENIOS[A[id].al]))}` : id.includes(',') ? 'estes alimentos' : 'este alimento'} do plano do bebé e não propõe nada novo durante 3 dias. Anota o que viste e a que horas, para contares ao médico.</p><button class="b p" data-a="fecha">Percebi</button>`],
+  pessoa: ({ id }) => { const p = fam().pessoas.find(p => p.id === id), x = p || { n: '', t: 'crianca', dose: .75, al: [] };
+    return [p ? 'Alterar ' + p.n : 'Juntar pessoa', `<form data-f="pessoa" class="fb fa-f" style="padding:0"><label class="r">Nome<input class="campo" id="pn" required maxlength="40" autocomplete="off" value="${esc(x.n)}"></label>
+    <div class="par"><fieldset><legend>Adulto ou criança</legend><div class="duas">${[['adulto', 'Adulto'], ['crianca', 'Criança']].map(([v, n]) => `<label><input type="radio" name="pt" id="pt-${v}" value="${v}" ${(x.t === 'adulto') === (v === 'adulto') ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>
+    <label class="r">Idade, em anos<input class="campo" id="pi" inputmode="numeric" maxlength="12" autocomplete="off" value="${esc(x.i ?? '')}" placeholder="Opcional"></label></div>
+    <fieldset><legend>Dose</legend><div class="dos">${DOSES.map(([v, n]) => `<label><input type="radio" name="pd" id="pd-${v * 100}" value="${v}" ${+x.dose === v ? 'checked' : ''}><span>${pratoD(v)}${n}</span></label>`).join('')}</div></fieldset>
+    <fieldset><legend>Alergias</legend><p>As receitas com estes ingredientes deixam de ser sugeridas.</p><div class="chips" id="pal">${Object.entries(ALERGENIOS).map(([k, n]) => `<button type="button" class="chip" id="pal-${k}" data-a="alergia" data-k="${k}" aria-pressed="${(x.al || []).includes(k)}">${n}</button>`).join('')}</div></fieldset>
+    <div class="fimv"><div class="acoes"><button class="b p" id="pok">${p ? 'Guardar' : 'Juntar à família'}</button><button class="b" type="button" data-a="fecha">Cancelar</button>${p && fam().pessoas.length > 1 ? `<button class="b t m" type="button" id="ptira" data-a="tirapessoa" data-id="${esc(p.id)}">Tirar da família</button>` : ''}</div></div></form>`]; },
+  mudaB: ({ k }) => { const L = linhasB()[k], v = valB(k), data = !OPB[k];
+    return [L.l, `<form data-f="bebeD" class="fb fa-f" style="padding:0">${data ? `<div><label class="r">Dia<input class="campo" type="date" id="bf" value="${esc(v || (k === 'inicio' && !semData() ? inicioB() : ''))}"></label><p id="bh" role="status"></p>${v ? '<button class="b t" type="button" id="blimpa" data-a="limpaB">Tirar esta data</button>' : ''}</div>`
+      : `<div class="opc" role="radiogroup" aria-labelledby="folha-t">${OPB[k].map(([o, n, t]) => `<label><input type="radio" name="bo" id="bo-${o}" value="${o}" ${o === v ? 'checked' : ''}><span><b>${n}</b>${t ? `<small>${t}</small>` : ''}</span></label>`).join('')}</div>${k === 'gap' ? `<p>${L.n}</p>` : ''}`}
+    <div id="bv" class="bv" aria-live="polite"></div><div class="fimv"><div class="acoes"><button class="b p" id="bok">Guardar</button><button class="b" type="button" data-a="fecha">Cancelar</button></div></div></form>`]; },
   coladados: () => ['Colar dados', `<form data-f="dados" class="fb" style="padding:0"><p>No outro aparelho, toca em "Copiar os dados". Depois cola aqui o texto. O que tiver o mesmo dia ou o mesmo nome fica com a versão colada.</p><label class="r">Dados copiados<textarea class="campo" id="dd" required></textarea></label><button class="b p">Juntar estes dados</button></form>`],
   copiadados: ({ t }) => ['Copiar os dados', `<p>O navegador não deixou copiar sozinho. Seleciona o texto e copia-o.</p><textarea class="campo" id="dc" readonly>${esc(t)}</textarea>`],
   // Receita da família: escrita à mão, ou lida de um texto (r)
@@ -636,8 +735,9 @@ function guardaR(id, r) {
 function abre(k, arg = {}, vals) {
   F = { k, arg }; const f = $('#folha'), [t, h] = folha[k](arg);
   f.innerHTML = `<div class="fc"><h2 id="folha-t" tabindex="-1">${esc(t)}</h2><button class="b i" data-a="fecha" aria-label="Fechar">×</button></div><div class="fb">${h}</div>`;
-  if (k === 'verifica' && $('#vres')) mostraV(); if (!f.open) f.showModal(); f.scrollTop = 0; $('#folha-t').focus({ preventScroll: true });
-  if (vals) for (const [i, v] of Object.entries(vals)) { const e = document.getElementById(i); if (e && f.contains(e)) { e.value = v; if (i === 'fq') filtraF(v); } }
+  if (k === 'verifica' && $('#vres')) mostraV(); if (k === 'mudaB') mostraB(); if (!f.open) f.showModal(); f.scrollTop = 0; $('#folha-t').focus({ preventScroll: true });
+  if (vals) for (const [i, v] of Object.entries(vals)) { const e = document.getElementById(i); if (e && f.contains(e)) { if (typeof v === 'boolean') e.checked = v; else e.value = v; if (i === 'fq') filtraF(v); } }
+  if (vals && k === 'mudaB') mostraB();
 }
 const fecha = () => $('#folha').open && $('#folha').close();
 $('#folha').addEventListener('close', () => { gravaG(); if (F?.k === 'verifica' || F?.k === 'ver' || F?.k === 'escolhe') setTimeout(() => $('#folha').open || pedeDesenho()); F = null; });
@@ -693,8 +793,6 @@ function regista(id, r, d, nota) {
   desenha(); if (r === 'reacao') return abre('reacao', { id });
   fecha(); toast(`${mai1(lig(ids.map(curtoA)))}: ${min1(RES[r])}.${r === 'recusou' ? ' Volta a oferecer noutro dia.' : ''}`, () => { ks.forEach(k => grava('tries', k, null)); desenha(); });
 }
-// A ESPGHAN não recomenda alimentos antes das 17 semanas
-const cedo = v => { const n = fam().bebe.nasc; if (!v || !n || dif(n, v) >= 119) return false; toast('Antes das 17 semanas o bebé só deve beber leite. Escolhe um dia mais tarde.'); return true; };
 const suave = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
 function mostraDia(d) {
   V.d = d; desenha();
@@ -748,9 +846,10 @@ const acoes = {
   depois: () => { if (seguinte()) desenha(); },
   tipo: x => { V.t = x.t; desenha(); }, limpaR: () => { V.q = V.t = ''; desenha(); $('#q').focus(); }, nova: () => abre('nova'), edita: x => abre('nova', { id: x.id }),
   apagareceita: x => { const a = S.recipes[x.id], n = Object.entries(S.notas).filter(([, y]) => y.r === x.id); if (grava('recipes', x.id, null)) { n.forEach(([k]) => grava('notas', k, null)); fecha(); desenha(); toast('Receita apagada.', () => { grava('recipes', x.id, a); n.forEach(([k, y]) => grava('notas', k, y)); desenha(); }); } },
-  alergia: x => { gravaFam(f => { const p = f.pessoas.find(p => p.id === x.id), l = new Set(p.al || []); l.has(x.k) ? l.delete(x.k) : l.add(x.k); p.al = [...l]; }); desenha(); },
-  maispessoa: () => { gravaFam(f => f.pessoas.push({ id: uid(), n: 'Nova pessoa', t: 'crianca', dose: .75, al: [] })); desenha(); },
-  tirapessoa: x => { const a = fam(); if (a.pessoas.length < 2) return toast('Tem de ficar pelo menos uma pessoa.'); if (gravaFam(f => f.pessoas = f.pessoas.filter(p => p.id !== x.id))) { desenha(); toast('Pessoa tirada.', () => { grava('settings', 'familia', a); desenha(); }); } },
+  pessoa: x => abre('pessoa', { id: x.id }), mudaB: x => abre('mudaB', { k: x.k }), limpaB: (x, b) => { $('#bf').value = ''; b.hidden = true; mostraB(); $('#bf').focus(); },
+  alergia: (x, b) => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'),
+  tirapessoa: x => { const a = fam().pessoas, p = a.find(p => p.id === x.id); if (!p || a.length < 2) return; if (gravaFam(f => f.pessoas = f.pessoas.filter(p => p.id !== x.id))) { fecha(); desenha(); toast(`${p.n} saiu da família.`, () => { gravaFam(f => f.pessoas = a); desenha(); }); } },
+  tiraev: x => { const a = fam().evitar, l = listaEv(), [n] = l.splice(+x.n, 1); if (n && gravaFam(f => f.evitar = l.join(', '))) { desenha(); $('#ev-n').focus({ preventScroll: true }); toast(`${mai1(n)} volta às sugestões.`, () => { gravaFam(f => f.evitar = a); desenha(); }); } },
   tenho: x => { const i = compras().find(i => i.k === x.k), v = !i?.t; if (grava('shop', x.k, v ? { s: chaveL(), t: true } : i?.casa ? { s: chaveL(), t: false } : null)) { V.agora = v && x.k; desenha(); V.agora = 0; } },
   passo: x => { V.loja = x.n === 'p-loja' ? V.s : ''; try { localStorage.setItem(LS + '-compras', V.loja); } catch { /* sem armazenamento */ } desenha(); if (x.topo) { scrollTo(0, 0); $('#' + x.n).focus({ preventScroll: true }); } },
   semanas: x => { V.duas = x.n === '2'; desenha(); },
@@ -759,15 +858,12 @@ const acoes = {
   copia: async () => { const l = compras().filter(i => !i.f && !i.t), t = Object.entries(NOMESEC).map(([c, n]) => { const x = l.filter(i => i.c === c); return x.length ? n + '\n' + x.map(i => '- ' + i.n + (i.q ? ', ' + qt(i.q, i.u) : '')).join('\n') : ''; }).filter(Boolean).join('\n\n'); try { await navigator.clipboard.writeText(t); toast('Lista copiada. Cola-a numa mensagem.'); } catch { toast('O navegador não deixou copiar.'); } }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.closest('label')) e.preventDefault(); acoes[b.dataset.a]?.({ ...b.dataset }, b); });
-document.addEventListener('input', e => { const t = e.target; if (t.dataset.i === 'q') { V.q = t.value; $('#lista-r').innerHTML = seccoesR(); } if (t.dataset.i === 'fq') filtraF(t.value); if (t.dataset.i === 'gq') $('#glista').innerHTML = listaG(t.value); if (t.dataset.i === 'hq') { V.hq = t.value; $('#lista-h').innerHTML = cartoes(V.hq, V.hc || ''); $('#lista-h').scrollLeft = 0; } });
+document.addEventListener('input', e => { const t = e.target; if (F?.k === 'mudaB') mostraB(); if (t.name === 'pt' && !F.arg.id && !F.arg.dose) $(t.value === 'adulto' ? '#pd-100' : '#pd-75').checked = true; if (t.name === 'pd') F.arg.dose = 1; if (t.dataset.i === 'q') { V.q = t.value; $('#lista-r').innerHTML = seccoesR(); } if (t.dataset.i === 'fq') filtraF(t.value); if (t.dataset.i === 'gq') $('#glista').innerHTML = listaG(t.value); if (t.dataset.i === 'hq') { V.hq = t.value; $('#lista-h').innerHTML = cartoes(V.hq, V.hc || ''); $('#lista-h').scrollLeft = 0; } });
 document.addEventListener('change', e => {
   const t = e.target, x = t.dataset, v = t.type === 'checkbox' ? t.checked : t.value;
   if (x.c === 'risca') { const a = S.shop[x.k]; grava('shop', x.k, a?.man ? { ...a, f: v } : a && 't' in a ? { ...a, f: v } : v ? { s: chaveL(), f: true } : null); V.agora = v && x.k; desenha(); V.agora = 0; }
-  if (x.c === 'pessoa') { if (x.k === 'n' && !v.trim()) return pedeDesenho(); gravaFam(f => { const p = f.pessoas.find(p => p.id === x.id); if (p) p[x.k] = x.k === 'dose' ? +v : v.trim().slice(0, 40); }); pedeDesenho(); }
-  if (x.c === 'bebe') { if (x.k === 'inicio' && cedo(v)) return pedeDesenho(); gravaFam(f => f.bebe[x.k] = ['gap', 'peq'].includes(x.k) ? +v : x.k === 'dois' ? (v ? hoje() : null) : v || null); pedeDesenho(); }
   if (x.c === 'fam') { gravaFam(f => f[x.k] = v); pedeDesenho(); }
 });
-document.addEventListener('toggle', e => { if (e.target.id?.startsWith('da-')) e.target.open ? abertos.add(e.target.id) : abertos.delete(e.target.id); }, true);
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target.dataset.f;
   if (f === 'dados') {
@@ -775,7 +871,26 @@ document.addEventListener('submit', e => {
     const obj = v => v && typeof v === 'object' && !Array.isArray(v), l = obj(x) && x.app === LS ? COLS.flatMap(c => obj(x[c]) ? Object.entries(x[c]).filter(([k, v]) => /^[\w-]{1,120}$/.test(k) && obj(v)).map(([k, v]) => [c, k, v]) : []) : [];
     if (l.some(([c, k, v]) => c === 'settings' && k !== 'cozinha' && (k !== 'familia' || !Array.isArray(v.pessoas) || !v.pessoas.length))) l.length = 0;
     if (!l.length) return toast('Este texto não é uma cópia dos dados desta app.');
-    if (l.every(([c, k, v]) => grava(c, k, v))) { fecha(); desenha(); toast('Dados juntos.'); }
+    const era = l.map(([c, k]) => [c, k, S[c][k] || null]);
+    if (l.every(([c, k, v]) => grava(c, k, v))) { fecha(); desenha(); toast('Dados juntos.', () => { era.forEach(([c, k, v]) => grava(c, k, v)); desenha(); }); }
+  }
+  if (f === 'pessoa') {
+    const { id } = F.arg, a = fam().pessoas, p = a.find(p => p.id === id), n = $('#pn').value.trim(), i = $('#pi').value.trim(), al = [...document.querySelectorAll('#pal [aria-pressed=true]')].map(b => b.dataset.k), do1 = $('[name=pd]:checked');
+    if (!n) return erroF('Falta o nome.'); if (id && !p) return fecha();
+    const x = { ...(p || { id: uid() }), n, t: $('[name=pt]:checked').value, dose: do1 ? +do1.value : p.dose, al }; if (i || p?.i != null) x.i = i;
+    if (p && JSON.stringify({ ...x, al: [...al].sort() }) === JSON.stringify({ ...p, al: [...(p.al || [])].sort() })) return fecha();
+    if (!gravaFam(f => { if (p) f.pessoas = f.pessoas.map(y => y.id === id ? x : y); else f.pessoas.push(x); })) return;
+    fecha(); desenha(); toast(p ? `${n}: alterações guardadas.` : `${n} já conta para as compras.`, () => { gravaFam(f => f.pessoas = a); desenha(); });
+  }
+  if (f === 'bebeD') {
+    const { k } = F.arg, v = lerB(), b = fam().bebe, era = Object.fromEntries((k === 'risco' ? ['risco', 'medico'] : [k]).map(i => [i, b[i]]));
+    if (erroB(k, v)) return $('#bf').focus(); if (v === valB(k)) return fecha(); if (!gravaFam(f => poeB(f.bebe, k, v))) return;
+    fecha(); desenha(); const L = linhasB()[k]; toast(`${L.l}: ${min1(L.v)}.`, () => { gravaFam(f => Object.entries(era).forEach(([i, x]) => x === undefined ? delete f.bebe[i] : f.bebe[i] = x)); desenha(); });
+  }
+  if (f === 'evitar') {
+    const a = fam().evitar, l = listaEv(), n = $('#ev-n').value.split(',').map(x => x.trim().replace(/\s+/g, ' ')).filter(x => x && !l.some(y => semAc(y) === semAc(x)));
+    if (n.some(x => x.length < 3)) return toast('Escreve o ingrediente com pelo menos 3 letras.'); if (!n.length) { $('#ev-n').value = ''; return; }
+    if (gravaFam(f => f.evitar = [...l, ...n].join(', '))) { $('#ev-n').value = ''; desenha(); $('#ev-n').focus({ preventScroll: true }); toast(`${mai1(lig(n))}: fora das sugestões.`, () => { gravaFam(f => f.evitar = a); desenha(); }); }
   }
   if (f === 'item') { const i = $('#novo-item'), n = i.value.trim().slice(0, 80); if (n && grava('shop', V.s + '_m-' + uid(), { s: V.s, n, man: true, f: false })) { i.value = ''; desenha(); $('#novo-item').focus(); } }
   if (f === 'receita') {
@@ -862,7 +977,7 @@ botaoTema();
 /* ---------- arranque ---------- */
 $('.partilha').hidden = !window.claude; // fora do claude.ai não há botão de partilha
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ V, F, vals: F ? Object.fromEntries([...document.querySelectorAll('#folha input,#folha textarea,#folha select')].filter(e => e.id).map(e => [e.id, e.value])) : null, item: $('#novo-item')?.value }));
+hot?.snapshot?.(() => ({ V, F, vals: F ? Object.fromEntries([...document.querySelectorAll('#folha input,#folha textarea,#folha select')].filter(e => e.id).map(e => [e.id, /checkbox|radio/.test(e.type) ? e.checked : e.value])) : null, item: $('#novo-item')?.value }));
 const arranca = d => { if (d?.V) { const { min } = V; Object.assign(V, d.V); V.min = d.V.min ?? min; } if (ecra[location.hash.slice(1)]) V.v = location.hash.slice(1);
   liga().then(() => { const i = setInterval(() => { if (modo === 'espera') return; clearInterval(i); if (d?.item && $('#novo-item')) $('#novo-item').value = d.item; if (d?.F && folha[d.F.k]) abre(d.F.k, d.F.arg, d.vals); }, 100); }); };
 hot?.ready ? hot.ready(arranca) : arranca(hot?.data);
