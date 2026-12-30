@@ -80,10 +80,16 @@ main{padding-block:28px 96px}
  .sem-r .cal:not(.mes){grid-template-rows:auto repeat(var(--n),minmax(min-content,1fr)) minmax(max-content,auto)}
  .sem-r .calw:not(.flutua) .cal:not(.mes) .cel b{font-size:clamp(14.5px,min(1.2vw,2vh),19px)}
 }
+/* no computador a faixa é um painel; na semana fica no seu lugar, para nunca tapar a linha do bebé */
+@media(min-width:761px){
+ #main .recs{margin-inline:-14px;padding-inline:14px;border-radius:16px}.recs.aberta{padding-block:14px}
+ .fita:not(.solta){border:1.5px solid var(--linha);border-bottom:0;box-shadow:0 -8px 18px #180a2814}#main .fita:not(.solta){border-radius:16px 16px 0 0}
+ .fita.solta{position:static;border:0}
+}
 /* receitas: faixa presa ao fundo do ecrã até chegar ao seu lugar, ou todas abertas */
-.recs{margin-top:16px;background:var(--bg)}.recs>.rcab>h2{margin:0;font-size:22px}
+.recs{margin-top:16px;background:var(--painel)}.recs>.rcab>h2{margin:0;font-size:22px}
 .rcab{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}.rcab .campo{flex:0 1 150px;min-height:44px}.rcab .chips{flex:1 1 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}.rcab .chip{flex:none;padding-inline:12px}.rcab #todas{flex:none}
-.fita{position:sticky;bottom:0;z-index:3;border-top:1.5px solid var(--linha);padding:8px 0 8px;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.fita{position:sticky;bottom:0;z-index:3;border-top:1.5px solid var(--linha);padding:10px 0;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .fitaw{position:relative}.aberta .seta{display:none}
 .fita .cartoes{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:52px}.cartoes::-webkit-scrollbar,.rcab .chips::-webkit-scrollbar{display:none}
 .fita .rc{flex:0 0 226px;scroll-snap-align:start;padding-bottom:9px;gap:3px}.fita .rt{padding-block:5px}.fita .rt svg{width:24px;height:24px}.fita .rc>b{font-size:16px;padding-top:4px}
