@@ -25,8 +25,8 @@ const nP = a => a === 'ovo' ? 'ovo' : curtoA(a);
 const curtoA = id => min1(nomeA(id).replace(/ \(.*\)/, ''));
 
 /* ---------- dados guardados ---------- */
-// settings/familia, plan/{data}_{refeicao}, tries/{id}, recipes/{id}, shop/{semana}_{item}
-const COLS = ['settings', 'plan', 'tries', 'recipes', 'shop'];
+// settings/familia, settings/cozinha, plan/{data}_{refeicao}, tries/{id}, recipes/{id}, shop/{semana}_{item}, notas/{receita}_{pessoa}
+const COLS = ['settings', 'plan', 'tries', 'recipes', 'shop', 'notas'];
 const S = Object.fromEntries(COLS.map(c => [c, {}]));
 const PADRAO = { pessoas: [{ id: 'a1', n: 'Adulto 1', t: 'adulto', dose: 1, al: [] }, { id: 'a2', n: 'Adulto 2', t: 'adulto', dose: 1, al: [] }], bebe: { gap: 1 }, almocos: false, peq: true, evitar: '' };
 let db = null, modo = 'espera', prontas = new Set(), falhou = false;
@@ -80,12 +80,25 @@ function toast(txt, anula) {
 }
 
 // Contas feitas uma vez por alteração
-let _b = null, _sug = {};
-const solta = () => { _b = null; _sug = {}; };
+let _b = null, _sug = {}, _rec = null;
+const solta = () => { _b = null; _sug = {}; _rec = null; };
 
 /* ---------- família ---------- */
-const receitas = () => [...RECEITAS, ...Object.entries(S.recipes).map(([id, r]) => ({ al: [], bf: [], ing: [], passos: [], t: 'outro', min: 0, ...r, id, minha: true }))];
+// Numa receita da família, bb diz se já foi verificada para o bebé: 'sim', 'nao' ou nada. Sem 'sim', a app não tira dela nada para ele.
+const receitas = () => _rec ??= [...RECEITAS, ...Object.entries(S.recipes).map(([id, r]) => ({ al: [], ing: [], passos: [], t: 'outro', min: 0, ...r, id, minha: true, bf: r.bb === 'sim' ? r.bf || [] : [], bfx: r.bf || [] }))];
 const receita = id => receitas().find(r => r.id === id);
+const porVer = () => receitas().filter(r => r.minha && !r.bb);
+
+/* ---------- notas ---------- */
+const nota1 = (r, p) => +S.notas[r + '_' + p]?.n || 0;
+// Média de quem ainda está na família; má = uma criança deu 1 estrela
+const notaDe = id => { const l = fam().pessoas.map(p => [nota1(id, p.id), p.t !== 'adulto']).filter(x => x[0]); return { m: l.length ? l.reduce((s, x) => s + x[0], 0) / l.length : 0, ma: l.some(([n, c]) => c && n === 1) }; };
+const baixa = x => { const { m } = notaDe(x.id); return m > 0 && m <= 2; };
+// Menos é melhor: as preferidas sobem, as que uma criança detestou descem
+const pesoNota = x => { const { m, ma } = notaDe(x.id); return (m >= 4 ? -.45 : 0) + (ma ? .7 : 0); };
+const txtM = m => m.toLocaleString('pt-PT', { maximumFractionDigits: 1 });
+const media = id => { const { m } = notaDe(id); return m ? `<span class="med" aria-label="Média ${txtM(m)} em 5"><i aria-hidden="true">★</i> ${txtM(m)}</span>` : ''; };
+const estrelas = id => { const { m } = notaDe(id); return `<div class="estr" id="estr" data-r="${esc(id)}"><h3>O que acharam?${m ? ` <small>Média ${txtM(m)}</small>` : ''}</h3>${fam().pessoas.map(p => { const n = nota1(id, p.id); return `<div role="group" aria-label="Nota de ${esc(p.n)}"><span>${esc(p.n)}</span><span class="est">${[1, 2, 3, 4, 5].map(i => `<button class="${i <= n ? 'on' : ''}" id="e-${esc(p.id)}-${i}" data-a="nota" data-id="${esc(id)}" data-p="${esc(p.id)}" data-n="${i}" aria-pressed="${i === n}" aria-label="${i} ${i === 1 ? 'estrela' : 'estrelas'}">★</button>`).join('')}</span></div>`; }).join('')}</div>`; };
 const doses = () => fam().pessoas.reduce((s, p) => s + (+p.dose || 0), 0) || 1;
 // Porque é que a receita não serve à família
 function conflitos(r) {
@@ -131,7 +144,7 @@ function sugere(s, sem) {
   const base = ['leg', 'peixe', 'aves', 'ovo', 'peixe', 'carne', 'aves', 'peixe', 'leg', 'ovo', 'leg', 'peixe', 'carne', 'aves'];
   const conta = {}; slots.filter(x => x.p).forEach(x => { const t = receita(x.p.r)?.t; if (t) conta[t] = (conta[t] || 0) + 1; });
   const falta = base.filter(t => !(conta[t] > 0 && conta[t]--));
-  const servem = receitas().filter(x => !conflitos(x).length), boas = servem.filter(x => x.t !== 'peq'), out = {}; let ant = '';
+  const semBaixas = l => { const x = l.filter(y => !baixa(y)); return x.length ? x : l; }, servem = receitas().filter(x => !conflitos(x).length), boas = semBaixas(servem.filter(x => x.t !== 'peq')), out = {}; let ant = '';
   slots.forEach(({ d, m, p }) => {
     if (p) { ant = receita(p.r)?.t || ''; return; }
     const fds = [0, 6].includes(de(d).getDay()), serve = x => !usados.has(x.id) && (fds || x.min <= 45);
@@ -139,17 +152,17 @@ function sugere(s, sem) {
     let k = ini.length ? falta.indexOf(ini[0].t) : falta.findIndex(t => t !== ant && boas.some(x => x.t === t && serve(x))); if (k < 0) k = 0;
     const t = falta.splice(k, 1)[0];
     let c = ini.length ? ini : boas.filter(x => x.t === t && serve(x)); if (!c.length) c = boas.filter(serve); if (!c.length) c = boas; if (!c.length) return;
-    c = c.map(x => [r() + (antes.has(x.id) ? 1 : 0) - (fds && x.min > 45 ? .4 : 0) + (d >= inicioB() ? (x.aviso ? .35 : 0) + Math.max(0, 4 - x.bf.length) * .15 : 0), x]).sort((a, b) => a[0] - b[0]);
+    c = c.map(x => [r() + pesoNota(x) + (antes.has(x.id) ? 1 : 0) - (fds && x.min > 45 ? .4 : 0) + (d >= inicioB() ? (x.aviso && !x.soSal ? .35 : 0) + Math.max(0, 4 - x.bf.length) * .15 : 0), x]).sort((a, b) => a[0] - b[0]);
     const e = c[0][1]; usados.add(e.id); ant = e.t; out[d + '_' + m] = { d, m, r: e.id };
   });
   // Pequenos-almoços: variar a forma, panquecas ao fim de semana e papas no máximo duas vezes
-  const peqs = todos.filter(x => x.m === 'peq'), pa = servem.filter(x => x.t === 'peq'), ja = {}; let fa = '';
+  const peqs = todos.filter(x => x.m === 'peq'), pa = semBaixas(servem.filter(x => x.t === 'peq')), ja = {}; let fa = '';
   const conta1 = x => { ja[x.id] = (ja[x.id] || 0) + 1; ja['f-' + x.forma] = (ja['f-' + x.forma] || 0) + 1; };
   peqs.forEach(({ p }) => { const x = p && receita(p.r); if (x) conta1(x); });
   peqs.forEach(({ d, m, p }) => {
     if (p) { fa = receita(p.r)?.forma || ''; return; } if (!pa.length) return;
     const fds = [0, 6].includes(de(d).getDay());
-    const e = pa.map(x => [r() + (ja[x.id] || 0) * 3 + (antes.has(x.id) ? .6 : 0) + (x.forma === fa ? 1 : 0) + (x.forma === 'papa' && ja['f-papa'] >= 2 ? 4 : 0) + (!fds && x.min > 15 ? 2.5 : 0) - (fds && x.forma === 'panqueca' ? 1.2 : 0), x]).sort((a, b) => a[0] - b[0])[0][1];
+    const e = pa.map(x => [r() + pesoNota(x) + (ja[x.id] || 0) * 3 + (antes.has(x.id) ? .6 : 0) + (x.forma === fa ? 1 : 0) + (x.forma === 'papa' && ja['f-papa'] >= 2 ? 4 : 0) + (!fds && x.min > 15 ? 2.5 : 0) - (fds && x.forma === 'panqueca' ? 1.2 : 0), x]).sort((a, b) => a[0] - b[0])[0][1];
     conta1(e); fa = e.forma; out[d + '_' + m] = { d, m, r: e.id };
   });
   return out;
@@ -219,7 +232,10 @@ function bebe() {
   return _b = { ps, intro, reac, alr, ult, cal, sim, inicio, travaAl, proibido, prox: Object.entries(cal)[0] };
 }
 // O que o bebé tira de um prato da família. Enquanto só provou a gema, o ovo passa a gema.
-const doPrato = (r, ok) => { const l = [...new Set((r?.bf || []).map(a => a === 'ovo' && !ok('ovo') ? 'gema' : a))].filter(ok); return l.every(a => ['cebola', 'alho-frances'].includes(a)) ? [] : l; };
+// Numa receita da família, um alergénio misturado no prato toca em tudo: o bebé só come dela depois de o ter provado
+const falta1 = (r, ok) => (r?.mix || []).filter(x => { const l = ALIMENTOS.filter(y => y.al === x); return l.length && (bebe().alr.has(x) || !(x === 'ovo' ? ok('ovo') : l.some(y => ok(y.id)))); });
+const bfDe = (r, ok) => falta1(r, ok).length ? [] : r?.bf || [];
+const doPrato = (r, ok) => { const l = [...new Set(bfDe(r, ok).map(a => a === 'ovo' && !ok('ovo') ? 'gema' : a))].filter(ok); return l.every(a => ['cebola', 'alho-frances'].includes(a)) ? [] : l; };
 const OVO = ['ovo', 'gema'], temOvo = l => l.some(a => OVO.includes(a));
 // Monta um pratinho: primeiro o prato da família, depois os alimentos novos do dia e só o que faltar para ter os quatro grupos
 function monta(r, ok, n, { novos = [], semOvo = false, evita = [] } = {}) {
@@ -263,7 +279,7 @@ const mesPeq = () => fam().bebe.peq ?? 7;
 const peqB = d => mesPeq() < 99 && (mesesEm(d) ?? 6) >= mesPeq() && d >= inicioB() && d >= hoje();
 function pequenoB(d, e) {
   if (!peqB(d)) return null;
-  const r = prato(d, 'peq'), n = e.n, ovoJ = r?.forma !== 'panqueca' && (temOvo(e.alm) || (dois(d) && ovoEm(d, 'jantar'))), sabe = a => e.sabe.includes(a) && !(a === 'ovo' && ovoJ), s = r ? r.bf.filter(sabe) : [], l = [...s];  // ovo uma vez por dia; numa panqueca é tão pouco que não conta
+  const r = prato(d, 'peq'), n = e.n, ovoJ = r?.forma !== 'panqueca' && (temOvo(e.alm) || (dois(d) && ovoEm(d, 'jantar'))), sabe = a => e.sabe.includes(a) && !(a === 'ovo' && ovoJ), s = r ? bfDe(r, a => e.sabe.includes(a)).filter(sabe) : [], l = [...s];  // ovo uma vez por dia; numa panqueca é tão pouco que não conta
   const LISTA = { en: ['aveia', 'trigo'], fe: ['aveia', 'amendoim', 'amendoa', 'sesamo'], vc: ['kiwi', 'laranja', 'morango', 'manga'], go: ['amendoim', 'abacate', 'amendoa', 'sesamo'] };
   Object.entries(LISTA).forEach(([g, x]) => { if (l.some(a => (g === 'vc' ? VC : TEM[g]).includes(a))) return; const c = x.filter(sabe); if (c.length) l.push(c[n % c.length]); });
   if (grupos(l).length < 4) return null;  // só há pequeno-almoço quando dá para ter os quatro grupos
@@ -294,21 +310,23 @@ function guardar(d) {
 }
 // O que o bebé pode tirar do prato da família
 function partilha(r, d) {
-  const B = bebe(), bf = r.bf || [], ok = a => !!B.sim[a] && B.sim[a] < d && !B.reac.has(a), sabe = [...new Set(bf.map(a => a === 'ovo' && !ok('ovo') ? 'gema' : a))].filter(ok);
-  return { sabe, nao: bf.filter(a => !sabe.includes(a) && !B.proibido(A[a])), pro: bf.filter(a => B.proibido(A[a])) };
+  const B = bebe(), bf = r.bf || [], ok = a => !!B.sim[a] && B.sim[a] < d && !B.reac.has(a), mix = falta1(r, ok), sabe = mix.length ? [] : [...new Set(bf.map(a => a === 'ovo' && !ok('ovo') ? 'gema' : a))].filter(ok);
+  return { mix, sabe, nao: bf.filter(a => !sabe.includes(a) && !B.proibido(A[a])), pro: bf.filter(a => B.proibido(A[a])) };
 }
 
 /* ---------- compras ---------- */
-const arred = (q, u) => u === 'g' || u === 'ml' ? (q >= 100 ? Math.ceil(q / 50) * 50 : Math.ceil(q / 10) * 10) : Math.ceil(q - .15) || 1;
-const qt = (q, u) => !q ? '' : u === 'g' && q >= 1000 ? (q / 1000).toLocaleString('pt-PT', { maximumFractionDigits: 2 }) + ' kg' : u === 'ml' && q >= 1000 ? (q / 1000).toLocaleString('pt-PT') + ' l' : q.toLocaleString('pt-PT') + ' ' + (u === 'latas' && q === 1 ? 'lata' : u === 'molho' && q > 1 ? 'molhos' : u);
+const arred = (q, u) => Analise.MEDIDAS.includes(u) ? Math.max(.5, Math.round(q * 2) / 2) : u === 'g' || u === 'ml' ? (q >= 100 ? Math.ceil(q / 50) * 50 : Math.ceil(q / 10) * 10) : Math.ceil(q - .15) || 1;
+const qt = (q, u) => !q ? '' : Analise.MEDIDAS.includes(u) ? q.toLocaleString('pt-PT') + ' ' + (q <= 1 && !u.startsWith('c.') ? u.replace(/s$/, '') : u) : u === 'g' && q >= 1000 ? (q / 1000).toLocaleString('pt-PT', { maximumFractionDigits: 2 }) + ' kg' : u === 'ml' && q >= 1000 ? (q / 1000).toLocaleString('pt-PT') + ' l' : q.toLocaleString('pt-PT') + ' ' + (u === 'latas' && q === 1 ? 'lata' : u === 'molho' && q > 1 ? 'molhos' : u);
 const semanasL = () => V.duas ? [V.s, mais(V.s, 7)] : [V.s];
 const chaveL = () => V.s + (V.duas ? 'x2' : '');
 // Uma refeição de hoje que já passou não entra na lista
 const passou = (d, m) => d < hoje() || (d === hoje() && new Date().getHours() >= { peq: 11, almoco: 15, jantar: 22 }[m]);
+// Escolhido em "Cozinhar com o que tenho": conta como "Já tenho" nas duas semanas a seguir a gerar a receita
+const deCasa = (r, d) => r.casa && r.casaD && dif(r.casaD, d) <= 14 && dif(r.casaD, d) >= -1 ? r.casa : [];
 function compras() {
-  const L = {}, f = doses() / 4, ks = chaveL(), ss = semanasL(), velha = mais(ss[ss.length - 1], 6) < hoje();
+  const L = {}, casa = new Set(), f = doses() / 4, ks = chaveL(), ss = semanasL(), velha = mais(ss[ss.length - 1], 6) < hoje();
   const poe = (n, q, u, c, bb, novo) => { const i = L[semAc(n) + '|' + u] ??= { n, q: 0, u, c: SECCOES[c] ? c : 'ou' }; i.q += q; if (bb) i.bb = 1; if (novo) i.novo = 1; };
-  ss.flatMap(planeado).forEach(({ d, m, p }) => { const r = p && (velha || !passou(d, m)) && receita(p.r); if (r) r.ing.forEach(([n, q, u, c]) => poe(n, (+q || 0) * f, u, c)); });
+  ss.flatMap(planeado).forEach(({ d, m, p }) => { const r = p && (velha || !passou(d, m)) && receita(p.r); if (!r) return; deCasa(r, d).forEach(x => casa.add(x)); r.ing.forEach(([n, q, u, c]) => { if (/^agua\b/.test(semAc(n))) return; const md = Analise.MEDIDAS.includes(u); poe(n, md ? 0 : (+q || 0) * f, md ? '' : u, c); }); });
   // O bebé come do prato da família; aqui entra só o que a app manda juntar, a fruta e o lanche
   ss.flatMap(diasSem).filter(d => d >= hoje()).forEach(d => {
     const e = ementa(d); if (!e) return; const pq = pequenoB(d, e), pr = prato(d, 'peq')?.bf || [], j = jantarB(d, e);
@@ -316,9 +334,9 @@ function compras() {
     if (!passou(d, 'almoco')) e.x.junta.concat(e.x.r ? [] : e.x.dele).forEach(a => junta(a)); j?.junta.forEach(a => junta(a));
     [e.fruta, ...lanB(e, pq)].filter(Boolean).forEach(a => junta(a, 1)); pq?.l.filter(a => a === 'trigo' || !pr.includes(a)).forEach(a => junta(a, 1));
   });
-  const its = Object.values(L).map(i => ({ ...i, q: i.q ? arred(i.q, i.u) : 0, k: ks + '_' + slug(i.n + '-' + i.u) }));
+  const its = Object.values(L).map(i => ({ ...i, casa: [...casa].some(x => Analise.mesmo(x, i.n)), q: i.q ? arred(i.q, i.u) : 0, k: ks + '_' + slug(i.n + '-' + i.u) }));
   Object.entries(S.shop).filter(([, x]) => ss.includes(x.s) && x.man).forEach(([k, x]) => its.push({ n: x.n, c: 'man', q: 0, u: '', k, man: 1 }));
-  return its.map(i => ({ ...i, f: !!S.shop[i.k]?.f, t: !!S.shop[i.k]?.t })).sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+  return its.map(i => { const x = S.shop[i.k]; return { ...i, f: !!x?.f, t: x && 't' in x ? !!x.t : !!i.casa && !x?.f }; }).sort((a, b) => a.n.localeCompare(b.n, 'pt'));
 }
 const NOMESEC = { man: 'Acrescentado por ti', ...SECCOES };
 
@@ -332,7 +350,7 @@ function cartoes(q, t) {
   const x = semAc(q), onde = {};
   const mes = V.modo === 'mes'; (mes ? diasMes(V.mes).filter(d => d.slice(0, 7) === V.mes) : diasSem(V.s)).forEach(d => ['peq', 'almoco', 'jantar'].forEach(m => { const p = plano1(d, m); if (p) (onde[p.r] ??= []).push(mes ? de(d).getDate() : DIAS[de(d).getDay()]); }));
   const l = receitas().filter(r => (!t || cat(r) === t) && (!x || semAc(r.n + ' ' + r.ing.map(i => i[0]).join(' ')).includes(x))).map(r => [r, cat(r), conflitos(r)]).sort((a, b) => !!a[2].length - !!b[2].length || (a[1] === 'peq') - (b[1] === 'peq') || !!onde[a[0].id] - !!onde[b[0].id]);
-  return l.map(([r, c, cf]) => `<button class="rc c-${c}" id="rc-${esc(r.id)}" data-a="por" data-id="${esc(r.id)}" data-arr="@${esc(r.id)}"><span class="rt">${icone(c)}${etiq(c)}<span class="pega" data-pega aria-hidden="true"></span></span><b>${esc(r.n)}</b><small>${[r.min && esc(r.min) + ' min', r.minha && 'tua', onde[r.id] && (mes ? 'dia ' : 'já em ') + lig([...new Set(onde[r.id])].map(String))].filter(Boolean).join(' · ')}</small>${cf.length ? `<small class="mau">Não serve, ${esc(cf.join('; '))}</small>` : ''}</button>`).join('') || '<p>Nenhuma receita com esses termos.</p>';
+  return l.map(([r, c, cf]) => `<button class="rc c-${c}" id="rc-${esc(r.id)}" data-a="por" data-id="${esc(r.id)}" data-arr="@${esc(r.id)}"><span class="rt">${icone(c)}${etiq(c)}<span class="pega" data-pega aria-hidden="true"></span></span><b>${esc(r.n)}</b><small>${[r.min && esc(r.min) + ' min', r.minha && 'tua', r.minha && !r.bb && 'por verificar', onde[r.id] && (mes ? 'dia ' : 'já em ') + lig([...new Set(onde[r.id])].map(String))].filter(Boolean).join(' · ')}${notaDe(r.id).m ? ' ' + media(r.id) : ''}</small>${cf.length ? `<small class="mau">Não serve, ${esc(cf.join('; '))}</small>` : ''}</button>`).join('') || '<p>Nenhuma receita com esses termos.</p>';
 }
 function diaBebe(d) {
   const B = bebe(), e = ementa(d), reg = B.ps.filter(t => t.d === d);
@@ -427,7 +445,8 @@ const ecra = {
     ${falta.length ? '<button class="b" id="copia" data-a="copia" style="margin-top:20px">Copiar o que falta comprar</button>' : ''}`;
   },
   receitas() {
-    return `<div class="cab"><div><h1>Receitas</h1><p>Todas dizem o que é que o bebé pode comer delas.</p></div><button class="b p" id="nova" data-a="nova">Juntar receita</button></div>
+    return `<div class="cab"><div><h1>Receitas</h1><p>Todas dizem o que é que o bebé pode comer delas.</p></div><div class="acoes"><button class="b p" id="gerar" data-a="gerar">Cozinhar com o que tenho</button><button class="b" id="nova" data-a="juntar">Juntar receita</button></div></div>
+    ${porVer().length ? `<div class="sug lar"><p><b>${porVer().length === 1 ? 'Uma receita por verificar' : porVer().length + ' receitas por verificar'} para o bebé.</b> Até lá servem para a família, mas a app não lhe dá nada delas.</p><button class="b c" id="ver-b" data-a="verTodas">Verificar</button></div>` : ''}
     <div class="filtros"><input class="campo" type="search" id="q" data-i="q" placeholder="Procurar prato ou ingrediente" aria-label="Procurar" value="${esc(V.q)}"><div class="chips">${chipsCat(V.t, 'tipo', 't')}</div></div><div class="rec" id="lista-r">${listaR(V.q, V.t, 'ver')}</div>`;
   },
   familia() {
@@ -455,22 +474,23 @@ function listaR(q, t, acao, extra = '') {
   const pq = F?.arg.m === 'peq';
   const x = semAc(q), l = receitas().filter(r => (acao !== 'poe' || (r.t === 'peq') === pq) && (!t || cat(r) === t) && (!x || semAc(r.n + ' ' + r.ing.map(i => i[0]).join(' ')).includes(x)));
   const serve = l.map(r => [conflitos(r), r]).sort((a, b) => !!a[0].length - !!b[0].length);
-  return serve.map(([c, r]) => `<button class="cartao" data-a="${acao}" data-id="${esc(r.id)}" ${extra}>${etiq(cat(r))}<b>${esc(r.n)}</b><small>${r.min ? `${esc(r.min)} min` : ''}${r.minha ? ' · tua' : ''}</small>${acao === 'poe' && F?.arg.d >= inicioB() ? (x => x.length ? `<small style="display:block">Bebé: ${esc(lig(x.map(curtoA)))}</small>` : '')(partilha(r, F.arg.d).sabe) : ''}${c.length ? `<small class="al">Não serve, ${esc(c.join('; '))}</small>` : ''}</button>`).join('') || '<p>Nenhuma receita com esses termos.</p>';
+  return serve.map(([c, r]) => `<button class="cartao" data-a="${acao}" data-id="${esc(r.id)}" ${extra}>${etiq(cat(r))}<b>${esc(r.n)}</b><small>${r.min ? `${esc(r.min)} min` : ''}${r.minha ? ' · tua' : ''}${r.minha && !r.bb ? ' · por verificar para o bebé' : ''} ${media(r.id)}</small>${acao === 'poe' && F?.arg.d >= inicioB() ? (x => x.length ? `<small style="display:block">Bebé: ${esc(lig(x.map(curtoA)))}</small>` : '')(partilha(r, F.arg.d).sabe) : ''}${c.length ? `<small class="al">Não serve, ${esc(c.join('; '))}</small>` : ''}</button>`).join('') || '<p>Nenhuma receita com esses termos.</p>';
 }
 
 /* ---------- folhas (janelas) ---------- */
 let F = null;
 const folha = {
-  escolhe: ({ d, m }) => { const p = plano1(d, m); const r = p && receita(p.r); return [`${NR[m]}, ${fmt(d, { weekday: 'long', day: 'numeric' })}`, `${p ? `<div class="acoes"><b style="flex:1 1 100%">Agora: ${esc(nomeP(p))}</b>${r ? `<button class="b" data-a="ver" data-id="${esc(p.r)}" data-d="${d}">Ver receita</button>` : ''}<button class="b m" data-a="tira" data-d="${d}" data-m="${m}">Tirar</button></div>` : ''}
-    <div class="acoes"><button class="b" data-a="poe" data-id="@sobras">Sobras</button><button class="b" data-a="poe" data-id="@fora">Fora de casa</button></div>
+  escolhe: ({ d, m }) => { const p = plano1(d, m); const r = p && receita(p.r); return [`${NR[m]}, ${fmt(d, { weekday: 'long', day: 'numeric' })}`, `${p ? `<div class="acoes"><b style="flex:1 1 100%">Agora: ${esc(nomeP(p))}</b>${r ? `<button class="b" data-a="ver" data-id="${esc(p.r)}" data-d="${d}">Ver receita</button>` : ''}<button class="b m" data-a="tira" data-d="${d}" data-m="${m}">Tirar</button></div>${r && d <= hoje() && S.plan[d + '_' + m] ? estrelas(p.r) + '<h3>Trocar por</h3>' : ''}` : ''}
+    <div class="acoes"><button class="b" data-a="poe" data-id="@sobras">Sobras</button><button class="b" data-a="poe" data-id="@fora">Fora de casa</button><button class="b" data-a="gerar" data-m="${m}">Cozinhar com o que tenho</button></div>
     <input class="campo" type="search" id="fq" data-i="fq" placeholder="Procurar, ou escrever outro prato" aria-label="Procurar prato" autocomplete="off"><div id="lista-f">${listaR('', '', 'poe')}</div>`]; },
   dia: ({ d }) => [mai1(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })), `<div class="diaf">${linhasDia(d)}</div>${V.modo === 'mes' ? `<div class="acoes"><button class="b" data-a="verSem" data-d="${d}">Ver esta semana</button></div>` : ''}`],
   por: ({ id, s = V.modo === 'mes' ? seg(V.mes === hoje().slice(0, 7) ? hoje() : V.mes + '-01') : V.s }) => { const r = receita(id); if (!r) return ['Receita apagada', '<p>Esta receita já não existe.</p>']; const ms = r.t === 'peq' ? ['peq'] : ['almoco', 'jantar'];
     return [r.n, `<p>${etiq(cat(r))} ${r.min ? esc(r.min) + ' minutos' : ''}</p><div class="acoes"><button class="b" data-a="ver" data-id="${esc(id)}" data-d="${s > hoje() ? s : hoje()}">Ver receita</button></div><div class="cab" style="margin:0;align-items:center"><div style="flex:1 1 180px"><h3>Em que dia?</h3><p style="margin:0">${curta(s)} a ${curta(mais(s, 6))}</p></div><div class="acoes"><button class="b i" data-a="porS" data-id="${esc(id)}" data-s="${mais(s, -7)}" aria-label="Semana anterior">‹</button><button class="b i" data-a="porS" data-id="${esc(id)}" data-s="${mais(s, 7)}" aria-label="Semana seguinte">›</button></div></div><div class="ondep">${diasSem(s).map(d => `<div><b>${nomeD(d)} <span>${de(d).getDate()}</span></b>${ms.map(m => { const p = plano1(d, m), x = p && receita(p.r); return `<button class="cel ${p ? 'c-' + (cat(x) || 'outro') : 'vazia'}" data-a="poeem" data-id="${esc(id)}" data-d="${d}" data-m="${m}"><small>${p ? `${NR[m]}, troca` : NR[m]}</small>${p ? `<span>${esc(nomeP(p))}</span>` : '<span>Pôr aqui</span>'}</button>`; }).join('')}</div>`).join('')}</div>`]; },
   ver: ({ id, d }) => { const r = receita(id); if (!r) return ['Receita apagada', '<p>Esta receita já não existe.</p>']; const k = doses() / 4, c = conflitos(r), dia = d || hoje(), P = partilha(r, dia), al = r.al.map(a => min1(ALERGENIOS[a] || a));
     return [r.n, `<p>${etiq(cat(r))} ${r.min ? `${esc(r.min)} minutos. ` : ''} ${al.length ? 'Contém ' + esc(lig(al)) + '.' : r.minha ? 'Sem alergénios indicados.' : 'Sem os alergénios principais.'}</p>${c.length ? `<p class="nota mau">Não serve, ${esc(c.join('; '))}</p>` : ''}
-    <div class="nota"><b>Para o bebé</b>${r.aviso ? `<span>${esc(r.aviso)}</span>` : ''}${P.sabe.length ? `<span>${r.t === 'peq' ? 'Pode comer, sem açúcar nem mel' : 'Tira antes do sal'}: ${esc(lig(P.sabe.map(curtoA)))}, ${faseEm(dia).curto}.</span>` : '<span>Ainda não há aqui nada que o bebé já tenha provado.</span>'}${P.nao.length ? `<span>Por provar: ${esc(lig(P.nao.map(curtoA)))}.</span>` : ''}${P.pro.length ? `<span><b>Não dar: ${esc(lig(P.pro.map(curtoA)))}.</b></span>` : ''}</div>
+    ${r.minha && r.bb !== 'sim' ? `<div class="nota"><b>Para o bebé</b><span>${r.bb === 'nao' ? `Só para a família. ${esc(r.porque || '')}` : 'Ainda não verificaste esta receita para ele. Até lá, a app não lhe dá nada dela.'}</span><div class="acoes"><button class="b ${r.bb ? '' : 'c'}" data-a="verifica" data-id="${esc(id)}">${r.bb ? 'Rever' : 'Verificar para o bebé'}</button></div></div>` : `<div class="nota"><b>Para o bebé</b>${avisosR(r).map(x => `<span>${esc(x)}</span>`).join('')}${P.mix.length ? `<span><b>Ainda não.</b> Leva ${esc(lig(P.mix.map(a => min1(ALERGENIOS[a]))))} misturado, que ele ainda não provou.</span>` : P.sabe.length ? `<span>${r.t === 'peq' ? 'Pode comer, sem açúcar nem mel' : 'Tira antes do sal'}: ${esc(lig(P.sabe.map(curtoA)))}, ${faseEm(dia).curto}.</span>` : '<span>Ainda não há aqui nada que o bebé já tenha provado.</span>'}${P.nao.length ? `<span>Por provar: ${esc(lig(P.nao.map(curtoA)))}.</span>` : ''}${P.pro.length ? `<span><b>Não dar: ${esc(lig(P.pro.map(curtoA)))}.</b></span>` : ''}${r.minha ? `<div class="acoes"><button class="b t" data-a="verifica" data-id="${esc(id)}">Rever para o bebé</button></div>` : ''}</div>`}
     ${r.ing.length ? `<h3>Ingredientes para a família</h3><ul class="ings">${r.ing.map(([n, q, u]) => `<li>${esc(n)}${q ? ', ' + esc(qt(arred(q * k, u), u)) : ''}</li>`).join('')}</ul>` : ''}${r.passos.length ? `<h3>Preparação</h3><ol>${r.passos.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}
+    ${estrelas(id)}
     ${r.minha ? `<div class="acoes"><button class="b" data-a="edita" data-id="${esc(id)}">Editar</button><button class="b m" data-a="apagareceita" data-id="${esc(id)}">Apagar</button></div>` : ''}`]; },
   alim: ({ id, d }) => { const a = A[id], B = bebe(), dia = d && d <= hoje() ? d : hoje(), h = B.ps.filter(t => t.a === id), m = mesesEm(hoje()) ?? 6;
     return [a.n, `${(a.min || 0) > m ? `<p class="nota mau">Só a partir dos ${a.min} meses.</p>` : ''}${B.reac.has(id) ? '<p class="nota mau">Teve reação. Não voltes a dar sem falar com o médico.</p>' : ''}<p>${esc(a.como)}</p>${notaAl(a)}
@@ -478,22 +498,85 @@ const folha = {
     <h3>Registar</h3><label class="r">Dia<input class="campo" type="date" id="ad" max="${hoje()}" value="${dia}"></label><label class="r">Nota<input class="campo" id="an" placeholder="Comeu duas colheres" autocomplete="off"></label><div class="quad">${botoesRes(id, 'form')}</div>
     ${h.length ? `<h3>Já registado</h3><ul class="lista hist">${h.map(t => `<li><span>${curta(t.d)}</span><span>${RES[t.r] || ''}${t.nota ? '. ' + esc(t.nota) : ''}</span><button class="b t" data-a="apagaprova" data-id="${esc(t.id)}">Apagar</button></li>`).join('')}</ul>` : ''}`]; },
   servir: ({ d }) => { const e = ementa(d); const tt = 'Bebé, ' + fmt(d, { weekday: 'long', day: 'numeric' }), dia = `<div class="bb folhab">${diaBebe(d).replace(/<button class="b t" id="s-.*?<\/button>/, '')}</div>`; if (!e || !e.alm.length) return [tt, dia]; const f = faseEm(d);
-    return [tt, `${dia}<h3>Como servir</h3><p>${f.textura}</p><p class="nota"><b>Sempre sentado direito e com um adulto ao lado.</b><span>Cada alimento separado no prato, sem sal. Prova tu primeiro: se não se esmaga entre a língua e o céu da boca, coze mais.</span></p>${textoEmenta(e, d).map(([k, , , l]) => `<h3>${k}</h3><ul class="lista">${l.map(a => `<li><b>${esc(k !== 'Almoço' && k !== 'Jantar' ? mai1(curtoA(a)) : mai1(nPr(a)))}${e.novos.includes(a) ? ' (novo)' : ''}</b><span>${esc(A[a].como)}</span></li>`).join('')}</ul>`).join('')}`]; },
+    return [tt, `${dia}<h3>Como servir</h3><p>${f.textura}</p><p class="nota"><b>Sempre sentado direito e com um adulto ao lado.</b><span>Cada alimento separado no prato, sem sal. Prova tu primeiro: se não se esmaga entre a língua e o céu da boca, coze mais.</span>${[...new Set([e.x.r, pequenoB(d, e) && prato(d, 'peq'), jantarB(d, e)?.r].filter(Boolean))].filter(r => avisosR(r).length).map(r => `<span><b>${esc(r.n)}.</b> ${esc(avisosR(r).join(' '))}</span>`).join('')}</p>${textoEmenta(e, d).map(([k, , , l]) => `<h3>${k}</h3><ul class="lista">${l.map(a => `<li><b>${esc(k !== 'Almoço' && k !== 'Jantar' ? mai1(curtoA(a)) : mai1(nPr(a)))}${e.novos.includes(a) ? ' (novo)' : ''}</b><span>${esc(A[a].como)}</span></li>`).join('')}</ul>`).join('')}`]; },
   reacao: ({ id }) => ['Reação registada', `<p class="nota mau"><b>Dificuldade em respirar, inchaço dos lábios, língua ou garganta, ou bebé muito mole: liga já 112.</b></p><p>Para já de dar ${esc(lig(id.split(',').map(curtoA)))}.${id.includes(',') ? ' Como foram provados juntos, só o médico pode ajudar a perceber qual deles foi.' : ''} Se forem manchas, comichão, vómitos ou diarreia, fala com o médico ou com o SNS 24: <a href="tel:808242424">808 24 24 24</a>.</p><p>A app tirou ${A[id]?.al ? `todos os alimentos com ${esc(min1(ALERGENIOS[A[id].al]))}` : id.includes(',') ? 'estes alimentos' : 'este alimento'} do plano do bebé e não propõe nada novo durante 3 dias. Anota o que viste e a que horas, para contares ao médico.</p><button class="b p" data-a="fecha">Percebi</button>`],
   coladados: () => ['Colar dados', `<form data-f="dados" class="fb" style="padding:0"><p>No outro aparelho, toca em "Copiar os dados". Depois cola aqui o texto. O que tiver o mesmo dia ou o mesmo nome fica com a versão colada.</p><label class="r">Dados copiados<textarea class="campo" id="dd" required></textarea></label><button class="b p">Juntar estes dados</button></form>`],
   copiadados: ({ t }) => ['Copiar os dados', `<p>O navegador não deixou copiar sozinho. Seleciona o texto e copia-o.</p><textarea class="campo" id="dc" readonly>${esc(t)}</textarea>`],
-  nova: ({ id }) => { const r = id ? receita(id) : null; return [r ? 'Editar receita' : 'Juntar receita', `<form data-f="receita" class="fb" style="padding:0"><label class="r">Nome<input class="campo" id="rn" required value="${esc(r?.n)}"></label><div class="dois"><label class="r">Tipo<select class="campo" id="rt">${Object.entries(TIPOS).map(([k, n]) => `<option value="${k}" ${(r?.t || 'outro') === k ? 'selected' : ''}>${n}</option>`).join('')}</select><span style="font-weight:400">Ovos e leguminosas contam como vegetariano.</span></label><label class="r">Minutos<input class="campo" id="rm" inputmode="numeric" value="${esc(r?.min || '')}"></label></div>
-    <label class="r">Ingredientes para 4 adultos, um por linha<textarea class="campo" id="ri" placeholder="600 g pescada&#10;2 cebolas&#10;azeite">${esc((r?.ing || []).map(([n, q, u]) => q ? `${q} ${u === 'un' ? '' : u + ' '}${n}` : n).join('\n'))}</textarea></label><label class="r">Preparação, um passo por linha<textarea class="campo" id="rp">${esc((r?.passos || []).join('\n'))}</textarea></label>
-    <div><b>Contém</b><div class="chips" id="ra" style="margin-top:8px">${chipsAl(r?.al, 'alrec', 'nova')}</div></div><button class="b p">Guardar receita</button></form>`]; }
+  // Receita da família: escrita à mão, ou lida de um texto (r)
+  nova: ({ id, r: lida }) => { const r = id ? receita(id) : lida || null; return [id ? 'Editar receita' : 'Juntar receita', `<form data-f="receita" class="fb" style="padding:0">${lida ? `<p>Confirma o que a app leu e corrige o que faltar.${lida.semDoses ? ' O texto não diz para quantas pessoas é: acerta as quantidades para 4.' : ''}</p>` : ''}<label class="r">Nome<input class="campo" id="rn" required value="${esc(r?.n)}"></label><div class="dois"><label class="r">Tipo<select class="campo" id="rt">${Object.entries(TIPOS).map(([k, n]) => `<option value="${k}" ${(r?.t || 'outro') === k ? 'selected' : ''}>${n}</option>`).join('')}</select><span style="font-weight:400">Ovos e leguminosas contam como vegetariano.</span></label><label class="r">Minutos<input class="campo" id="rm" inputmode="numeric" value="${esc(r?.min || '')}"></label></div>
+    <label class="r">Ingredientes para 4 adultos, um por linha<textarea class="campo alto" id="ri" required placeholder="600 g pescada&#10;2 cebolas&#10;azeite&#10;sal">${esc((r?.ing || []).map(Analise.linhaIng).join('\n'))}</textarea></label><label class="r">Preparação, um passo por linha<textarea class="campo alto" id="rp">${esc((r?.passos || []).join('\n'))}</textarea></label>
+    <p>A seguir, a app procura o que não serve ao bebé e mostra-te.</p><button class="b p">Guardar e verificar</button></form>`]; },
+  juntar: ({ gpt }) => [gpt ? 'Colar a resposta do ChatGPT' : 'Juntar receita', `<form data-f="colar" class="fb" style="padding:0"><label class="r">${gpt ? 'Copia a resposta inteira e cola-a aqui' : 'Cola aqui o texto da receita'}<textarea class="campo alto" id="ct" required placeholder="${gpt ? '=== RECEITA ===' : 'Nome, ingredientes e preparação, de um site ou de uma mensagem'}"></textarea></label>${gpt ? '' : '<p>Cola o texto, não o link: a app não consegue abrir outros sites. Também podes colar aqui a resposta do ChatGPT.</p>'}<div class="acoes"><button class="b p">${gpt ? 'Ver receitas' : 'Ler receita'}</button>${gpt ? '' : '<button type="button" class="b" data-a="nova">Escrever à mão</button>'}</div></form>`],
+  escolher: ({ l }) => [l.length === 1 ? 'Uma receita' : `${l.length} receitas`, `<form data-f="escolher" class="fb" style="padding:0"><p>Escolhe as que queres guardar. A seguir, verificas cada uma para o bebé.</p><div>${l.map((r, i) => { const v = Analise.verifica(r), x = Analise.resultado(v.achados, v.bf, v.extra), c = conflitos({ ...r, al: v.als.map(a => a.a) }); return `<label class="esc1"><input type="checkbox" id="x-${i}" ${c.length ? '' : 'checked'}><span>${etiq(cat(r))}<b>${esc(r.n)}</b><small>${[r.min && r.min + ' min', r.comprar ? 'a comprar: ' + esc(lig(r.comprar.map(min1))) : F?.arg.gpt !== 0 && 'nada a comprar'].filter(Boolean).join(' · ')}</small><small class="${x.serve ? '' : 'mau'}">${x.serve ? 'Bebé: ' + esc(lig(v.bf.map(curtoA))) : 'Só para a família. ' + esc(x.porque)}</small>${c.length ? `<small class="mau">Não serve, ${esc(c.join('; '))}</small>` : ''}</span></label>`; }).join('')}</div><button class="b p">Guardar as escolhidas</button></form>`],
+  // Verificação para o bebé: a app propõe, quem está a ver confirma
+  verifica: ({ id, fila = [], de: tot = 0 }) => { const r = receita(id); if (!r) return ['Receita apagada', '<p>Esta receita já não existe.</p>']; const v = Analise.verifica(r), ja = r.bb && r.ver, B = bebe();
+    const linha = (k, nome, q, sai, sim, nao) => `<div class="ach" role="group" aria-label="${esc(nome)}"><div><b>${esc(nome)}</b>${semAc(lig(q)) === semAc(nome) ? '' : `<small>${esc(lig(q))}</small>`}</div><div class="modo"><button data-a="lado" data-k="${k}" data-v="1" aria-pressed="${sai}">${sim}</button><button data-a="lado" data-k="${k}" data-v="0" aria-pressed="${!sai}">${nao}</button></div></div>`;
+    const sai = (k, x) => ja && k in r.ver ? !!r.ver[k] : x, bf = ja ? r.bfx : v.bf, tem = v.als.map(x => x.a), mais1 = (r.al || []).filter(a => !tem.includes(a));
+    return ['Verificar para o bebé', `<div>${tot > 1 ? `<p>Receita ${tot - fila.length} de ${tot}</p>` : ''}<h3>${esc(r.n)}</h3></div>
+    <div><h3>O que não é para ele</h3>${v.achados.length ? `<p>Consegues tirar a parte dele antes de juntar isto?</p>${v.achados.map(a => linha('p-' + a.k, a.nome, a.q, sai('p-' + a.k, a.sai), 'Sai antes', 'Não dá')).join('')}` : '<p>Não encontrei sal, açúcar, mel nem processados. Confirma na lista de ingredientes.</p>'}</div>
+    ${tem.length ? `<div><h3>Alergénios</h3><p>Se estiver misturado no prato, ele só come desta receita depois de o provar.</p>${v.als.map(x => { const p = ALIMENTOS.some(y => y.al === x.a && B.intro[y.id]); return linha('a-' + x.a, ALERGENIOS[x.a] + (p ? ', já provou' : ALIMENTOS.some(y => y.al === x.a) ? ', por provar' : ''), x.q, sai('a-' + x.a, x.sai), 'Sai antes', 'Misturado'); }).join('')}</div>` : ''}
+    <details ${mais1.length ? 'open' : ''}><summary>${tem.length ? 'Falta algum alergénio?' : 'Não encontrei alergénios. Falta algum?'}</summary><div class="chips" id="val">${Object.entries(ALERGENIOS).filter(([k]) => !tem.includes(k)).map(([k, n]) => `<button class="chip" data-a="lado1" data-k="${k}" aria-pressed="${mais1.includes(k)}">${n}</button>`).join('')}</div></details>
+    ${v.cortes.length ? `<div><h3>Para não se engasgar</h3><ul class="ings1">${v.cortes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    <div><h3>O que ele tira deste prato</h3>${v.todos.length || bf.length ? `<p>Desliga o que não for para ele.</p><div class="chips" id="vbf">${[...new Set([...v.todos, ...bf])].map(a => `<button class="chip" data-a="lado1" data-k="${a}" aria-pressed="${bf.includes(a)}">${esc(nomeA(a).replace(/ \(.*\)/, ''))}</button>`).join('')}</div>` : '<p>Não reconheci nenhum alimento do plano dele nos ingredientes.</p>'}</div>
+    <label class="r">Notas para a parte dele<textarea class="campo" id="vn" placeholder="Por exemplo, tirar no passo 2 e esmagar com o garfo">${esc(r.nota)}</textarea></label>
+    <div class="fimv"><div id="vres"></div><div class="acoes"><button class="b p" id="vok" data-a="confirma">Confirmar</button><button class="b" data-a="depois">Decidir depois</button></div></div>`]; },
+  gerar: () => (G ??= leG(), ['Cozinhar com o que tenho', `<div><h3>Para que refeição?</h3><div class="chips um">${Object.entries(REFG).map(([k, n]) => `<button class="chip" data-a="gref" data-k="${k}" aria-pressed="${G.ref === k}">${n}</button>`).join('')}</div></div>
+    <div><h3>Quanto tempo?</h3><div class="chips um">${[[20, '20 min'], [30, '30 min'], [45, '45 min'], [0, 'Sem limite']].map(([k, n]) => `<button class="chip" data-a="gtempo" data-k="${k}" aria-pressed="${G.tempo === k}">${n}</button>`).join('')}</div></div>
+    <div><h3>O que tens em casa?</h3><p>Azeite, alho, cebola e especiarias já contam.</p></div>
+    <form class="junta" data-f="gjunta" style="margin:0;max-width:none"><input class="campo" type="search" id="gq" data-i="gq" placeholder="Procurar ou acrescentar" aria-label="Procurar ou acrescentar ingrediente" autocomplete="off"><button class="b">Juntar</button></form>
+    <div id="glista">${listaG('')}</div>
+    <div class="fimv fimg"><p id="gn">${contaG()}</p><div class="acoes"><button class="b t" data-a="glimpa">Limpar</button><button class="b p" data-a="gcria">Criar pedido</button></div></div>`]),
+  pedido: () => (G ??= leG(), ['Pedido para o ChatGPT', `<ol class="pas"><li><b>Copia o pedido.</b><div class="acoes"><button class="b p" data-a="copiaP">Copiar pedido</button></div></li><li><b>Cola-o no ChatGPT</b> e espera pelas 5 receitas.<div class="acoes"><a class="b" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Abrir o ChatGPT</a></div></li><li><b>Traz a resposta para aqui.</b><div class="acoes"><button class="b" data-a="juntarG">Colar a resposta</button></div></li></ol>
+    <details><summary>Ver ou mudar o pedido</summary><p style="margin:4px 0 10px">Leva as idades das crianças, os meses do bebé e o que ele já provou. Não leva nomes nem datas de nascimento.</p><textarea class="campo alto" id="pt" aria-label="Pedido">${esc(textoPedido())}</textarea></details><div class="acoes"><button class="b t" data-a="gerar">Mudar os ingredientes</button></div>`])
 };
+const avisosR = r => [r.aviso, r.minha && r.nota].filter(Boolean);
+
+/* ---------- cozinhar com o que há ---------- */
+const REFG = { jantar: 'Almoço ou jantar', sopa: 'Sopa', peq: 'Pequeno-almoço' };
+let G = null, mudouG = false;
+// A última seleção fica em settings/cozinha
+const leG = () => { const c = S.settings.cozinha || {}; return { tenho: [...(c.tenho || [])], meus: [...(c.meus || [])], ref: REFG[c.ref] ? c.ref : 'jantar', tempo: [0, 20, 30, 45].includes(c.tempo) ? c.tempo : 30 }; };
+const gravaG = () => { if (!G || !mudouG) return; mudouG = false; grava('settings', 'cozinha', { ...G }); };
+const contaG = () => G.tenho.length ? `<b>${G.tenho.length}</b> ${G.tenho.length === 1 ? 'escolhido' : 'escolhidos'}` : 'Nada escolhido';
+function listaG(q) {
+  const x = semAc(q.trim()), g = [['Acrescentados por ti', '', G.meus], ...DISPENSA].map(([n, , l]) => [n, l.filter(i => !x || semAc(i).includes(x))]).filter(([, l]) => l.length);
+  return g.map(([n, l]) => `<div class="grupo"><h3>${n}</h3><div class="chips">${l.map(i => `<button class="chip" data-a="gtem" data-k="${esc(i)}" aria-pressed="${G.tenho.includes(i)}">${esc(i)}</button>`).join('')}</div></div>`).join('') || `<p>Não está na lista. Toca em Juntar para acrescentar "${esc(q.trim())}".</p>`;
+}
+function textoPedido() {
+  const f = fam(), B = bebe(), ps = f.pessoas, provou = Object.keys(B.intro).filter(a => !B.reac.has(a)), prox = B.prox ? B.prox[1] : [], nota = receitas().map(r => [r.n, notaDe(r.id).m]).filter(x => x[1]);
+  const alN = x => min1(ALERGENIOS[x] || x), com = [...new Set(ALIMENTOS.map(a => a.al).filter(Boolean))];
+  return Analise.pedido({ tenho: G.tenho, ref: G.ref, tempo: G.tempo, adultos: ps.filter(p => p.t === 'adulto').length, criancas: ps.filter(p => p.t !== 'adulto').map(p => parseInt(p.i) || 0), meses: mesesEm(hoje()) ?? 6,
+    alergias: [...new Set(ps.flatMap(p => p.al || []))].map(alN), provou, proximo: prox, comecou: provou.length > 0,
+    naoAl: com.filter(x => !B.alr.has(x) && !provou.concat(prox).some(a => A[a].al === x)).map(alN), nunca: [...[...B.alr].map(alN), ...[...B.reac].filter(a => !A[a].al).map(curtoA)],
+    gostam: nota.filter(x => x[1] >= 4).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]), naoGostam: nota.filter(x => x[1] <= 2).sort((a, b) => a[1] - b[1]).slice(0, 5).map(x => x[0]), textura: faseEm(hoje()).curto });
+}
+// Escolhas feitas na verificação
+const lados = () => Object.fromEntries([...document.querySelectorAll('#folha [data-a=lado][data-v="1"]')].map(b => [b.dataset.k, b.getAttribute('aria-pressed') === 'true']));
+function estadoV() {
+  const r = receita(F.arg.id), v = Analise.verifica(r), ld = lados(), bf = [...document.querySelectorAll('#vbf [aria-pressed=true]')].map(b => b.dataset.k), extra = [...document.querySelectorAll('#val [aria-pressed=true]')].map(b => b.dataset.k), al = [...v.als.map(x => x.a), ...extra], mix = al.filter(a => !ld['a-' + a]);
+  return { r, v, ld, bf, mix, al, x: Analise.resultado(v.achados.map(a => ({ ...a, sai: ld['p-' + a.k] })), bf, v.extra) };
+}
+function mostraV() {
+  const { r, bf, mix, x } = estadoV(), g = grupos(bf), f = Object.keys(PRATO).filter(k => !g.includes(k)), B = bebe(), esp = mix.filter(a => ALIMENTOS.some(y => y.al === a) && !ALIMENTOS.some(y => y.al === a && B.intro[y.id]));
+  $('#vres').innerHTML = x.serve ? `<p class="nota"><b>Serve para o bebé</b><span>${esc(x.aviso)}</span>${esp.length ? `<span>Só depois de provar ${esc(lig(esp.map(a => min1(ALERGENIOS[a]))))}.</span>` : ''}${f.length && r.t !== 'peq' ? `<span>Falta ${esc(lig(f.map(k => min1(PRATO[k]))))}: a app junta ao prato dele.</span>` : ''}</p>` : `<p class="nota mau"><b>Só para a família</b><span>${esc(x.porque)}</span></p>`;
+}
+const seguinte = () => { const [id, ...fila] = F.arg.fila || []; if (id) return abre('verifica', { id, fila, de: F.arg.de }); fecha(); return true; };
+// Guarda uma receita por verificar. Se já estava verificada e o que leva não mudou, fica como estava.
+function guardaR(id, r) {
+  const a = S.recipes[id], v = Analise.verifica(r), igual = a?.bb && JSON.stringify([a.ing, a.passos, a.t]) === JSON.stringify([r.ing, r.passos, r.t]);
+  const n = { ...(a || {}), ...r, al: igual ? a.al || [] : v.als.map(x => x.a), bf: igual ? a.bf || [] : v.bf }; if (r.t === 'peq') n.forma = Analise.formaDe(r);
+  ['comprar', 'semDoses'].forEach(k => delete n[k]); if (!igual) ['bb', 'mix', 'aviso', 'soSal', 'porque', 'ver'].forEach(k => delete n[k]);
+  return grava('recipes', id, n) && { igual };
+}
+
 function abre(k, arg = {}, vals) {
   F = { k, arg }; const f = $('#folha'), [t, h] = folha[k](arg);
   f.innerHTML = `<div class="fc"><h2 id="folha-t" tabindex="-1">${esc(t)}</h2><button class="b i" data-a="fecha" aria-label="Fechar">×</button></div><div class="fb">${h}</div>`;
-  if (!f.open) f.showModal(); f.scrollTop = 0; $('#folha-t').focus({ preventScroll: true });
+  if (k === 'verifica' && $('#vres')) mostraV(); if (!f.open) f.showModal(); f.scrollTop = 0; $('#folha-t').focus({ preventScroll: true });
   if (vals) for (const [i, v] of Object.entries(vals)) { const e = document.getElementById(i); if (e && f.contains(e)) { e.value = v; if (i === 'fq') filtraF(v); } }
 }
 const fecha = () => $('#folha').open && $('#folha').close();
-$('#folha').addEventListener('close', () => F = null);
+$('#folha').addEventListener('close', () => { gravaG(); if (F?.k === 'verifica' || F?.k === 'ver' || F?.k === 'escolhe') setTimeout(() => $('#folha').open || pedeDesenho()); F = null; });
 $('#folha').addEventListener('click', e => { if (e.target === $('#folha')) fecha(); });
 const filtraF = v => { $('#lista-f').innerHTML = (v.trim() ? `<button class="cartao" data-a="poe" data-id="@livre"><b>Usar "${esc(v.trim())}"</b><small>Outro prato, sem receita</small></button>` : '') + listaR(v, '', 'poe'); };
 
@@ -555,6 +638,7 @@ function mostraDia(d) {
   const r = $('#diad')?.getBoundingClientRect(), f = $('.recs.fita')?.getBoundingClientRect(); if (!r || !f) return;
   const y = Math.min(r.bottom + 8 - f.top, $('#calw').getBoundingClientRect().top - $('.topo').offsetHeight - 6); if (y > 0 && f.top < r.bottom) scrollBy({ top: y, behavior: suave() });
 }
+const so = b => b.parentElement.querySelectorAll('[aria-pressed]').forEach(x => x.setAttribute('aria-pressed', x === b));
 const acoes = {
   copiadados: async () => { const t = JSON.stringify({ app: LS, ...S }); try { await navigator.clipboard.writeText(t); toast('Dados copiados. Cola-os no outro aparelho.'); } catch { abre('copiadados', { t }); } },
   coladados: () => abre('coladados'),
@@ -585,23 +669,34 @@ const acoes = {
   adia: x => { if (gravaFam(f => { f.bebe.frente = (f.bebe.frente || []).filter(i => i !== x.id); f.bebe.tras = [...(f.bebe.tras || []).filter(i => i !== x.id), x.id]; })) { fecha(); desenha(); toast(`${nomeA(x.id)} fica para o fim.`); } },
   frente: x => { if (gravaFam(f => { f.bebe.tras = (f.bebe.tras || []).filter(i => i !== x.id); f.bebe.frente = [x.id, ...(f.bebe.frente || []).filter(i => i !== x.id)]; })) { fecha(); desenha(); toast(`${nomeA(x.id)} é o próximo.`); } },
   apagaprova: x => { const a = S.tries[x.id]; if (a && grava('tries', x.id, null)) { fecha(); desenha(); toast('Registo apagado.', () => { grava('tries', x.id, a); desenha(); }); } },
+  nota: x => { const k = x.id + '_' + x.p, v = nota1(x.id, x.p) === +x.n ? null : { r: x.id, p: x.p, n: +x.n, d: hoje() }; if (!grava('notas', k, v)) return; const f = document.activeElement?.id; $('#estr').outerHTML = estrelas(x.id); document.getElementById(f)?.focus({ preventScroll: true }); },
+  juntar: () => abre('juntar'), juntarG: () => abre('juntar', { gpt: 1 }),
+  gerar: x => { if (modo === 'espera') return toast('Ainda a ligar aos dados. Tenta daqui a um instante.'); if (F?.k !== 'pedido' || !G) G = leG(); if (x.m) { G.ref = x.m === 'peq' ? 'peq' : G.ref === 'peq' ? 'jantar' : G.ref; } abre('gerar'); },
+  gref: (x, b) => { G.ref = x.k; mudouG = true; so(b); }, gtempo: (x, b) => { G.tempo = +x.k; mudouG = true; so(b); },
+  gtem: (x, b) => { const v = !G.tenho.includes(x.k); G.tenho = v ? [...G.tenho, x.k] : G.tenho.filter(i => i !== x.k); mudouG = true; b.setAttribute('aria-pressed', v); $('#gn').innerHTML = contaG(); },
+  glimpa: () => { G.tenho = []; mudouG = true; $('#glista').innerHTML = listaG($('#gq').value); $('#gn').innerHTML = contaG(); },
+  gcria: () => { if (!G.tenho.length) return $('#gn').innerHTML = '<b>Escolhe pelo menos um ingrediente.</b>'; mudouG = true; gravaG(); abre('pedido'); },
+  copiaP: async (x, b) => { const t = $('#pt'); try { await navigator.clipboard.writeText(t.value); b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar pedido', 4000); } catch { t.closest('details').open = true; t.focus(); t.select(); b.textContent = 'Copia o texto em baixo'; } },
+  verifica: x => abre('verifica', { id: x.id }), verTodas: () => { const [id, ...fila] = porVer().map(r => r.id); if (id) abre('verifica', { id, fila, de: fila.length + 1 }); },
+  lado: (x, b) => { so(b); mostraV(); }, lado1: (x, b) => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); mostraV(); },
+  confirma: () => { const { r, ld, bf, mix, al, x } = estadoV(), a = S.recipes[r.id], n = { ...a, bb: x.serve ? 'sim' : 'nao', bf, mix, ver: ld, al, nota: $('#vn').value.trim().slice(0, 600), aviso: x.aviso || '', soSal: !!x.soSal, porque: x.porque || '' }; if (!grava('recipes', r.id, n)) return; if (seguinte()) desenha(); toast(`${r.n}: ${x.serve ? 'serve para o bebé.' : 'só para a família.'}`); },
+  depois: () => { if (seguinte()) desenha(); },
   tipo: x => { V.t = x.t; desenha(); }, nova: () => abre('nova'), edita: x => abre('nova', { id: x.id }),
-  apagareceita: x => { const a = S.recipes[x.id]; if (grava('recipes', x.id, null)) { fecha(); desenha(); toast('Receita apagada.', () => { grava('recipes', x.id, a); desenha(); }); } },
-  alrec: (x, b) => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'),
+  apagareceita: x => { const a = S.recipes[x.id], n = Object.entries(S.notas).filter(([, y]) => y.r === x.id); if (grava('recipes', x.id, null)) { n.forEach(([k]) => grava('notas', k, null)); fecha(); desenha(); toast('Receita apagada.', () => { grava('recipes', x.id, a); n.forEach(([k, y]) => grava('notas', k, y)); desenha(); }); } },
   alergia: x => { gravaFam(f => { const p = f.pessoas.find(p => p.id === x.id), l = new Set(p.al || []); l.has(x.k) ? l.delete(x.k) : l.add(x.k); p.al = [...l]; }); desenha(); },
   maispessoa: () => { gravaFam(f => f.pessoas.push({ id: uid(), n: 'Nova pessoa', t: 'crianca', dose: .75, al: [] })); desenha(); },
   tirapessoa: x => { const a = fam(); if (a.pessoas.length < 2) return toast('Tem de ficar pelo menos uma pessoa.'); if (gravaFam(f => f.pessoas = f.pessoas.filter(p => p.id !== x.id))) { desenha(); toast('Pessoa tirada.', () => { grava('settings', 'familia', a); desenha(); }); } },
-  tenho: x => { const a = S.shop[x.k], v = !a?.t; if (grava('shop', x.k, v ? { s: chaveL(), t: true } : null)) { desenha(); if (v) toast('Já tens. Saiu da lista de compras.', () => { grava('shop', x.k, a || null); desenha(); }); } },
+  tenho: x => { const a = S.shop[x.k], i = compras().find(i => i.k === x.k), v = !i?.t; if (grava('shop', x.k, v ? { s: chaveL(), t: true } : i?.casa ? { s: chaveL(), t: false } : null)) { desenha(); if (v) toast('Já tens. Saiu da lista de compras.', () => { grava('shop', x.k, a || null); desenha(); }); } },
   semanas: x => { V.duas = x.n === '2'; desenha(); },
   guardal: () => { const v = guardaSug(semanasL().filter(temSug)); if (v) { desenha(); toast('Pratos guardados.', v); } },
   tiraitem: x => { const a = S.shop[x.k]; if (grava('shop', x.k, null)) { desenha(); toast('Tirado da lista.', () => { grava('shop', x.k, a); desenha(); }); } },
   copia: async () => { const l = compras().filter(i => !i.f && !i.t), t = Object.entries(NOMESEC).map(([c, n]) => { const x = l.filter(i => i.c === c); return x.length ? n + '\n' + x.map(i => '- ' + i.n + (i.q ? ', ' + qt(i.q, i.u) : '')).join('\n') : ''; }).filter(Boolean).join('\n\n'); try { await navigator.clipboard.writeText(t); toast('Lista copiada. Cola-a numa mensagem.'); } catch { toast('O navegador não deixou copiar.'); } }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.closest('label')) e.preventDefault(); acoes[b.dataset.a]?.({ ...b.dataset }, b); });
-document.addEventListener('input', e => { const t = e.target; if (t.dataset.i === 'q') { V.q = t.value; $('#lista-r').innerHTML = listaR(V.q, V.t, 'ver'); } if (t.dataset.i === 'fq') filtraF(t.value); if (t.dataset.i === 'hq') { V.hq = t.value; $('#lista-h').innerHTML = cartoes(V.hq, V.hc || ''); $('#lista-h').scrollLeft = 0; } });
+document.addEventListener('input', e => { const t = e.target; if (t.dataset.i === 'q') { V.q = t.value; $('#lista-r').innerHTML = listaR(V.q, V.t, 'ver'); } if (t.dataset.i === 'fq') filtraF(t.value); if (t.dataset.i === 'gq') $('#glista').innerHTML = listaG(t.value); if (t.dataset.i === 'hq') { V.hq = t.value; $('#lista-h').innerHTML = cartoes(V.hq, V.hc || ''); $('#lista-h').scrollLeft = 0; } });
 document.addEventListener('change', e => {
   const t = e.target, x = t.dataset, v = t.type === 'checkbox' ? t.checked : t.value;
-  if (x.c === 'risca') { const a = S.shop[x.k]; grava('shop', x.k, a?.man ? { ...a, f: v } : v ? { s: chaveL(), f: true } : null); desenha(); }
+  if (x.c === 'risca') { const a = S.shop[x.k]; grava('shop', x.k, a?.man ? { ...a, f: v } : a && 't' in a ? { ...a, f: v } : v ? { s: chaveL(), f: true } : null); desenha(); }
   if (x.c === 'pessoa') { if (x.k === 'n' && !v.trim()) return pedeDesenho(); gravaFam(f => { const p = f.pessoas.find(p => p.id === x.id); if (p) p[x.k] = x.k === 'dose' ? +v : v.trim().slice(0, 40); }); pedeDesenho(); }
   if (x.c === 'bebe') { if (x.k === 'inicio' && cedo(v)) return pedeDesenho(); gravaFam(f => f.bebe[x.k] = ['gap', 'peq'].includes(x.k) ? +v : x.k === 'dois' ? (v ? hoje() : null) : v || null); pedeDesenho(); }
   if (x.c === 'fam') { gravaFam(f => f[x.k] = v); pedeDesenho(); }
@@ -612,23 +707,31 @@ document.addEventListener('submit', e => {
   if (f === 'dados') {
     let x; try { x = JSON.parse($('#dd').value); } catch { x = null; }
     const obj = v => v && typeof v === 'object' && !Array.isArray(v), l = obj(x) && x.app === LS ? COLS.flatMap(c => obj(x[c]) ? Object.entries(x[c]).filter(([k, v]) => /^[\w-]{1,120}$/.test(k) && obj(v)).map(([k, v]) => [c, k, v]) : []) : [];
-    if (l.some(([c, k, v]) => c === 'settings' && (k !== 'familia' || !Array.isArray(v.pessoas) || !v.pessoas.length))) l.length = 0;
+    if (l.some(([c, k, v]) => c === 'settings' && k !== 'cozinha' && (k !== 'familia' || !Array.isArray(v.pessoas) || !v.pessoas.length))) l.length = 0;
     if (!l.length) return toast('Este texto não é uma cópia dos dados desta app.');
     if (l.every(([c, k, v]) => grava(c, k, v))) { fecha(); desenha(); toast('Dados juntos.'); }
   }
   if (f === 'item') { const i = $('#novo-item'), n = i.value.trim().slice(0, 80); if (n && grava('shop', V.s + '_m-' + uid(), { s: V.s, n, man: true, f: false })) { i.value = ''; desenha(); $('#novo-item').focus(); } }
   if (f === 'receita') {
-    const id = F.arg.id || 'm-' + uid(), ant = F.arg.id && receita(id);
-    const ing = $('#ri').value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 60).map(l => {
-      const m = l.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|l|latas?|molhos?|un)?\s+(?:de\s+)?(.+)$/i); if (!m) { const v = ant?.ing.find(i => semAc(i[0]) === semAc(l)); return [mai1(l), 0, '', v?.[3] || 'ou']; }
-      let q = parseFloat(m[1].replace(',', '.')), u = (m[2] || 'un').toLowerCase(); if (u === 'kg') { q *= 1000; u = 'g'; } if (u === 'l') { q *= 1000; u = 'ml'; } if (u === 'cl') { q *= 10; u = 'ml'; } if (u === 'lata') u = 'latas'; if (u === 'molhos') u = 'molho';
-      return [mai1(m[3]), q, u, seccao(m[3])]; });
-    const txt = semAc(ing.map(i => i[0]).join(' ')), bf = ALIMENTOS.filter(a => txt.includes(semAc(a.n).split(' (')[0].replace(/s$/, ''))).map(a => a.id);
-    const r = { n: $('#rn').value.trim().slice(0, 100), t: $('#rt').value, min: parseInt($('#rm').value) || 0, ing, passos: $('#rp').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 40), al: [...document.querySelectorAll('#ra [aria-pressed=true]')].map(b => b.dataset.k), bf };
-    if (r.n && grava('recipes', id, r)) { fecha(); desenha(); toast('Receita guardada.'); }
+    const id = F.arg.id || 'm-' + uid(), ing = $('#ri').value.split('\n').map(Analise.leIngrediente).filter(Boolean).slice(0, 60);
+    const r = { n: $('#rn').value.trim().slice(0, 100), t: $('#rt').value, min: parseInt($('#rm').value) || 0, ing, passos: $('#rp').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 40) };
+    if (!F.arg.id && F.arg.r?.nota) r.nota = F.arg.r.nota;
+    const g = r.n && ing.length && guardaR(id, r); if (!g) return; desenha();
+    if (g.igual) { fecha(); toast('Receita guardada.'); } else abre('verifica', { id });
   }
+  if (f === 'colar') {
+    const l = Analise.leVarias($('#ct').value), gpt = !!F.arg.gpt || l.some(r => r.deBebe || r.comprar);
+    if (!l.length || !l.some(r => r.ing.length)) return erroF('Não encontrei ingredientes neste texto. Cola o nome, os ingredientes e a preparação, cada um na sua linha.');
+    if (l.length > 1 || gpt) abre('escolher', { l, gpt: gpt ? 1 : 0 }); else abre('nova', { r: l[0] });
+  }
+  if (f === 'escolher') {
+    const l = F.arg.l.filter((r, i) => $('#x-' + i).checked); if (!l.length) return erroF('Escolhe pelo menos uma receita.');
+    const casa = F.arg.gpt ? leG().tenho : [], ids = []; for (const r of l) { const id = 'm-' + uid(); if (!guardaR(id, casa.length ? { ...r, casa, casaD: hoje() } : r)) return; ids.push(id); }
+    desenha(); abre('verifica', { id: ids[0], fila: ids.slice(1), de: ids.length });
+  }
+  if (f === 'gjunta') { const i = $('#gq'), n = mai1(i.value.trim().replace(/\s+/g, ' ').slice(0, 60)); if (!n) return; const ha = [...G.meus, ...DISPENSA.flatMap(x => x[2])].find(x => semAc(x) === semAc(n)), k = ha || n; if (!ha) G.meus = [...G.meus, n].slice(-40); if (!G.tenho.includes(k)) G.tenho = [...G.tenho, k]; mudouG = true; i.value = ''; $('#glista').innerHTML = listaG(''); $('#gn').innerHTML = contaG(); i.focus(); }
 });
-const seccao = n => { const x = semAc(n).replace(/s$/, ''); for (const r of RECEITAS) for (const i of r.ing) { const y = semAc(i[0]).replace(/s$/, ''); if (y === x || y.startsWith(x + ' ') || x.startsWith(y + ' ')) return i[3]; } return 'ou'; };
+const erroF = t => { const f = $('#folha form'); let e = $('.erro', f); if (!e) { e = document.createElement('p'); e.className = 'erro'; e.setAttribute('role', 'alert'); f.append(e); } e.textContent = t; };
 
 /* ---------- arrastar e largar ---------- */
 // data-arr: "@receita" num cartão, ou "data_refeicao" num prato já no calendário. Rato: mexer. Dedo: pega, ou manter premido.

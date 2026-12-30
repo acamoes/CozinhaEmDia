@@ -158,6 +158,20 @@ textarea.campo{min-height:110px}
 .rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 28px}
 .cartao{border:0;border-top:1.5px solid var(--linha);background:none;text-align:left;padding:14px 4px;cursor:pointer;display:block;width:100%}
 .cartao:hover b{color:var(--acao)}.cartao b{display:block;font:700 18px/1.2 Gabarito,sans-serif}.cartao small{font-size:14.5px;color:var(--suave)}.cartao .al{color:var(--mau);display:block}
+/* estrelas */
+.med{white-space:nowrap;font-weight:600;color:var(--ink)}.med i{font-style:normal;color:var(--foco)}
+.estr{border:1.5px solid var(--linha);border-radius:14px;padding:12px 14px 6px}.estr h3{margin-bottom:4px}.estr h3 small{font:500 15px Figtree,sans-serif;color:var(--suave);margin-left:6px}
+.estr [role=group]{display:flex;align-items:center;justify-content:space-between;gap:0 12px}.est{display:flex;flex:none;margin-right:-8px}
+.est button{border:0;background:none;width:clamp(38px,10.5vw,44px);height:44px;padding:0;font-size:27px;line-height:1;cursor:pointer;color:var(--linha)}.est .on{color:var(--foco)}.est button:hover{color:var(--cen)}
+/* verificar, colar e gerar receitas */
+textarea.alto{min-height:180px}.erro{color:var(--mau);font-weight:600}
+.fb h3+p{color:var(--suave);margin-top:4px}.fb .chips{margin-top:8px}
+.ach{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 0;border-top:1px solid var(--linha)}p+.ach{margin-top:10px}.ach>div:first-child{flex:1 1 130px}.ach b{font-weight:600}.ach small{display:block;color:var(--suave);font-size:14.5px}
+.ings1{margin:6px 0 0;padding-left:18px;display:grid;gap:3px}
+.fimv{position:sticky;bottom:0;background:var(--bg);margin:0 -20px -24px;padding:12px 20px 16px;border-top:1.5px solid var(--linha);display:grid;gap:10px;z-index:1}
+.fimg{display:flex;align-items:center;justify-content:space-between}
+.esc1{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--linha);cursor:pointer}.esc1 input{width:24px;height:24px;flex:none;accent-color:var(--acao);margin-top:2px}.esc1 b{display:block;font:700 18px/1.2 Gabarito,sans-serif;margin-top:4px}.esc1 small{display:block;font-size:14.5px;color:var(--suave)}.esc1 .mau{color:var(--mau)}
+.pas{list-style-position:inside;display:grid;gap:16px!important;padding:0!important}.pas .acoes{margin-top:8px}
 /* família */
 .pess{border-top:1.5px solid var(--linha);padding:16px 0;display:grid;gap:12px}
 .lin{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
