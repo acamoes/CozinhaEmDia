@@ -10,11 +10,11 @@ const Desenhos = (() => {
   const ponto = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="none"/>`;
   const roda = (g, x, y, c) => `<g transform="rotate(${g} ${x} ${y})">${c}</g>`;
 
-  /* ---- caras: contente (gostou), assim (assim-assim), triste (recusou ou não dar), dorme (por provar) ---- */
-  function cara(x, y, tipo = 'contente', s = 1, cor = K) {
-    const o = 4.2 * s, r = 1.5 * s, w = `stroke="${cor}" stroke-width="${1.6 * s}"`, bo = `<g stroke="none" fill="#ff7d8a" opacity=".55"><ellipse cx="${x - 7.2 * s}" cy="${y + 2.8 * s}" rx="${1.9 * s}" ry="${1.2 * s}"/><ellipse cx="${x + 7.2 * s}" cy="${y + 2.8 * s}" rx="${1.9 * s}" ry="${1.2 * s}"/></g>`;
-    const olhos = tipo === 'dorme' ? `<path ${w} d="M${x - o - 1.8 * s} ${y}q${1.8 * s} ${1.8 * s} ${3.6 * s} 0M${x + o - 1.8 * s} ${y}q${1.8 * s} ${1.8 * s} ${3.6 * s} 0"/>` : ponto(x - o, y, r, cor) + ponto(x + o, y, r, cor);
-    const boca = { contente: `<path ${w} d="M${x - 2.6 * s} ${y + 2.4 * s}q${2.6 * s} ${3.4 * s} ${5.2 * s} 0"/>`, assim: `<path ${w} d="M${x - 2 * s} ${y + 3.8 * s}h${4 * s}"/>`, triste: `<path ${w} d="M${x - 2.2 * s} ${y + 4.8 * s}q${2.2 * s} ${-2.6 * s} ${4.4 * s} 0"/>`, dorme: `<path ${w} d="M${x - 1.1 * s} ${y + 3.6 * s}h${2.2 * s}"/>` }[tipo];
+  /* ---- caras: novo (por provar, a sorrir), contente (gostou, a rir), assim (assim-assim), triste (só recusou ou teve reação) ---- */
+  function cara(x, y, tipo = 'novo', s = 1, cor = K) {
+    const o = 4.2 * s, r = 1.6 * s, w = `stroke="${cor}" stroke-width="${1.6 * s}"`, bo = `<g stroke="none" fill="#ff7d8a" opacity=".6"><ellipse cx="${x - 7.4 * s}" cy="${y + 2.8 * s}" rx="${1.9 * s}" ry="${1.2 * s}"/><ellipse cx="${x + 7.4 * s}" cy="${y + 2.8 * s}" rx="${1.9 * s}" ry="${1.2 * s}"/></g>`;
+    const olhos = tipo === 'contente' ? `<path ${w} d="M${x - o - 1.9 * s} ${y + .8 * s}q${1.9 * s} ${-3 * s} ${3.8 * s} 0M${x + o - 1.9 * s} ${y + .8 * s}q${1.9 * s} ${-3 * s} ${3.8 * s} 0"/>` : ponto(x - o, y, r, cor) + ponto(x + o, y, r, cor);
+    const boca = { novo: `<path ${w} d="M${x - 3.2 * s} ${y + 2.2 * s}q${3.2 * s} ${4.6 * s} ${6.4 * s} 0"/>`, contente: `<path stroke="${cor}" stroke-width="${1.3 * s}" fill="#d8404f" d="M${x - 3.4 * s} ${y + 2.4 * s}h${6.8 * s}q${-.6 * s} ${5 * s} ${-3.4 * s} ${5 * s}t${-3.4 * s} ${-5 * s}z"/>`, assim: `<path ${w} d="M${x - 2 * s} ${y + 3.8 * s}h${4 * s}"/>`, triste: `<path ${w} d="M${x - 2.2 * s} ${y + 4.8 * s}q${2.2 * s} ${-2.6 * s} ${4.4 * s} 0"/>` }[tipo];
     return bo + olhos + boca;
   }
 
@@ -26,7 +26,7 @@ const Desenhos = (() => {
   const BONECO = {
     lentilhas: [E(15, 18, 10, 7, '#f3a45a') + E(33, 18, 10, 7, '#e88a3c') + E(24, 31, 16, 11, '#f6b26b'), 24, 29],
     batata: [P('M9 27C6 15 16 7 26 8c12 1 17 12 14 21-3 10-12 13-20 11C14 39 10 34 9 27z', '#e2b46a') + ponto(17, 15, 1.3, '#a8762f') + ponto(33, 14, 1.3, '#a8762f') + ponto(32, 36, 1.3, '#a8762f') + ponto(18, 35, 1, '#a8762f'), 25, 23],
-    brocolos: [P('M18 24h12l-1 15c0 4-9 4-10 0z', '#a9d977') + P('M10 26c-6-1-7-9-1-11 0-6 7-9 11-6 3-5 11-4 13 1 6-1 9 6 6 10 3 4-1 9-6 7-3 4-8 3-10 0-3 4-10 4-13-1z', '#4fa34a') + L('M14 17q2-2 4 0M28 14q2-2 4 0M32 21q2-1 3 0', '#2f7d35', 1.8), 24, 31, .8],
+    brocolos: [P('M18 24h12l-1 15c0 4-9 4-10 0z', '#a9d977') + P('M10 26c-6-1-7-9-1-11 0-6 7-9 11-6 3-5 11-4 13 1 6-1 9 6 6 10 3 4-1 9-6 7-3 4-8 3-10 0-3 4-10 4-13-1z', '#5fb856') + L('M11 18q1.5-2 3.5-1M29 10q2-1 3.5 1', '#2f7d35', 1.8), 23.5, 18, .95],
     ervilhas: [P('M4 20c9 17 31 17 40 0 1 15-8 23-20 23S3 35 4 20z', '#5aa845') + C(12.5, 24, 6.5, '#a7dc6c') + C(35.5, 24, 6.5, '#a7dc6c') + C(24, 26, 9, '#b8e77e') + P('M4 20c9 17 31 17 40 0', 'none', 'opacity="0"'), 24, 25, .8],
     abobora: [P('M22 12c-1-5 2-7 5-7', 'none', 'stroke="#4c8a3a" stroke-width="4"') + E(12, 27, 8, 13, '#ef8a2b') + E(36, 27, 8, 13, '#ef8a2b') + E(24, 27, 12, 15, '#f9a03f') + L('M24 13v4', '#d2701a', 1.6), 24, 26],
     kiwi: [C(24, 25, 18, '#9a6b3f') + C(24, 25, 14.5, '#a5d64c', 'stroke="none"') + E(24, 25, 9.5, 7.5, '#f3f8d5', 'stroke="none"') + [0, 40, 80, 120, 160, 200, 240, 280, 320].map(g => roda(g, 24, 25, E(24, 13.5, .9, 1.7, K, 'stroke="none"'))).join(''), 24, 24, .8],
@@ -73,7 +73,7 @@ const Desenhos = (() => {
     espinafres: [P('M20 44C8 38 2 26 7 14c9 2 15 12 13 30z', '#3f8f42') + P('M28 44c12-6 18-18 13-30-9 2-15 12-13 30z', '#3f8f42') + P('M24 45C12 34 12 14 24 4c12 10 12 30 0 41z', '#5fb04e') + L('M24 34v10', '#2f7d35', 1.8), 24, 23],
     azeite: [P('M20 5h8v7c0 4 8 6 8 14v13c0 3-2 5-5 5H17c-3 0-5-2-5-5V26c0-8 8-10 8-14z', '#c9c23c') + P('M19 3h10v6H19z', '#8a56c4') + P('M13 30h22v9H13z', '#fdf8df'), 24, 22, .8]
   };
-  const boneco = (id, tipo = 'contente', cl = '') => { const b = BONECO[id]; if (!b) return ''; return svg('0 0 48 48', b[0] + cara(b[1], b[2], tipo, b[3] || 1, b[4]), 'bon ' + cl); };
+  const boneco = (id, tipo = 'novo', cl = '') => { const b = BONECO[id]; if (!b) return ''; return svg('0 0 48 48', b[0] + cara(b[1], b[2], tipo, b[3] || 1, b[4]), `bon cara-${tipo} ${cl}`); };
 
   /* ---- o prato das quatro partes, em forma de urso: g = { fe: [ids], vc: [ids], en: [ids], go: [ids] }, por ordem de escolha ---- */
   const CX = 180, CY = 188, RD = 146, VX = 10, VY = 8, FOLGA = 10;
@@ -85,8 +85,10 @@ const Desenhos = (() => {
   };
   const forma = ({ x, y }) => { const x1 = VX + x * FOLGA, y1 = VY + y * FOLGA, r = RD - 8, a = [x1, y * Math.sqrt(r * r - x1 * x1)], b = [x * Math.sqrt(r * r - y1 * y1), y1], f = n => n.toFixed(1); return `M${f(CX + x1)} ${f(CY + y1)}L${f(CX + a[0])} ${f(CY + a[1])}A${r} ${r} 0 0 ${x * y < 0 ? 1 : 0} ${f(CX + b[0])} ${f(CY + b[1])}z`; };
   const noPrato = (id, x, y, tipo) => { const b = BONECO[id]; return !b ? '' : `<ellipse cx="${CX + x}" cy="${CY + y + 21}" rx="20" ry="4.5" fill="${K}" stroke="none" opacity=".13"/><g transform="translate(${CX + x - 28.5} ${CY + y - 32}) scale(1.19)">${b[0]}${cara(b[1], b[2], tipo, b[3] || 1, b[4])}</g>`; };
+  const visto = (x, y) => `<circle cx="${CX + x + 19}" cy="${CY + y - 19}" r="8" fill="#5e2a91" stroke="#fff" stroke-width="2"/><path d="M${CX + x + 15.4} ${CY + y - 18.8}l2.7 2.8 4.7-5.4" stroke="#ffd95a" stroke-width="2.4"/>`;
+  // tipo(a) = a cara de cada alimento; os já provados levam um visto
   const pratoGrupos = (g, tipo) => svg('0 0 360 354', [[64, 56], [296, 56]].map(([x, y]) => C(x, y, 38, '#c9a8ec', 'stroke-width="4"') + C(x, y, 19, '#a57bd6', 'stroke="none"')).join('') + C(CX, CY, 163, '#c9a8ec', 'stroke-width="4"') + C(CX, CY, 153, '#dcc6f5', 'stroke="none"')
-    + Object.entries(PARTES).map(([k, p]) => { const d = forma(p); return `<path d="${d}" stroke-width="19"/><path d="${d}" stroke="${p.cor}" stroke-width="14.5" fill="${p.cor}"/><text x="${CX + p.t[0]}" y="${CY + p.t[1]}" ${p.x < 0 ? 'text-anchor="end"' : ''} fill="${K}" stroke="none">${p.n}</text>${(g[k] || []).slice(0, p.l.length).map((a, i) => noPrato(a, ...p.l[i], tipo(a))).join('')}`; }).join(''), 'pr4');
+    + Object.entries(PARTES).map(([k, p]) => { const d = forma(p); return `<path d="${d}" stroke-width="19"/><path d="${d}" stroke="${p.cor}" stroke-width="14.5" fill="${p.cor}"/><text x="${CX + p.t[0]}" y="${CY + p.t[1]}" ${p.x < 0 ? 'text-anchor="end"' : ''} fill="${K}" stroke="none">${p.n}</text>${(g[k] || []).slice(0, p.l.length).map((a, i) => noPrato(a, ...p.l[i], tipo(a)) + (tipo(a) === 'novo' ? '' : visto(...p.l[i]))).join('')}`; }).join(''), 'pr4');
   const lugares = k => PARTES[k].l.length;
 
   // O bebé à mesa, de babete e colher na mão
