@@ -18,7 +18,7 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 - "O que tenho em casa" (em Receitas, "Cozinhar com o que tenho"): escolhe ou escreve os ingredientes e a app propõe logo a semana só com pratos que dão com eles, diz o que falta em cada um e guarda-os no calendário. Esses ingredientes já vêm marcados na lista de compras.
 - Para ideias novas com os mesmos ingredientes, a app escreve um pedido para o ChatGPT e lê a resposta.
 - Lista de compras em dois passos: em casa marca-se o que já há, nas compras só aparece o que falta, com quantidades e por secção.
-- "Preparar": escolhe-se o dia (domingo, por omissão) e o tempo que há, e a app junta o que se pode adiantar para os 7 dias seguintes: o que cortar, o que cozinhar já, o que vai para o frigorífico ou para o congelador, as doses do bebé à parte e o que fica para cada dia.
+- "Preparar": escolhe-se o dia (domingo, por omissão) e o tempo que há, e a app junta o que se pode adiantar para os 7 dias seguintes: o que cortar, o que cozinhar já, o que vai para o frigorífico ou para o congelador, as doses do bebé à parte e o que fica para cada dia. As sopas fazem-se no próprio dia: só se deixam os legumes cortados.
 - Tema claro ou escuro: segue o aparelho até tocares no botão do sol ou da lua, no cabeçalho.
 
 ## Usar
