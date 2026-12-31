@@ -91,7 +91,7 @@ const minutos = s => { const t = semAc(s); let n = 0, m; if (m = t.match(/(\d+(?
 const pessoas = s => { const m = semAc(s).match(/(\d+)(?:\s*(?:a|-)\s*(\d+))?/); const n = m ? +(m[2] || m[1]) : 0; return n > 0 && n <= 40 ? n : 0; };
 function tipoDe(s, r) {
   const t = semAc(s);
-  if (/pequeno|matinal|breakfast/.test(t)) return 'peq'; if (/peixe|marisco/.test(t)) return 'peixe'; if (/ave|frango|peru|pato/.test(t)) return 'aves'; if (/carne|porco|vaca|borrego/.test(t)) return 'carne'; if (/ovo/.test(t)) return 'ovo'; if (/legumin/.test(t)) return 'leg'; if (/veget|vegan/.test(t)) return adivinha(r, 'veg');
+  if (/pequeno|matinal|breakfast/.test(t)) return 'peq'; if (/\bsopas?\b/.test(t) || /^(sopa|caldo|canja|creme de (?!(?:leite|avela|chocolate|cacau)))\b/.test(semAc(r.n))) return 'sopa'; if (/peixe|marisco/.test(t)) return 'peixe'; if (/ave|frango|peru|pato/.test(t)) return 'aves'; if (/carne|porco|vaca|borrego/.test(t)) return 'carne'; if (/ovo/.test(t)) return 'ovo'; if (/legumin/.test(t)) return 'leg'; if (/veget|vegan/.test(t)) return adivinha(r, 'veg');
   return adivinha(r, 'veg');
 }
 function adivinha(r, base) {
@@ -234,7 +234,7 @@ function pedido({ tenho, ref, tempo, adultos, criancas, meses, alergias, provou,
     '- Se faltar algum destes grupos nos ingredientes que tenho, junta um alimento da lista dele e põe-no em "A comprar".', `- Textura: ${textura}. Tudo tem de se esmagar entre dois dedos.`,
     '- Sem risco de engasgamento: nada redondo e inteiro, duro ou cru em pedaços, sem ossos, espinhas nem peles. Ovos, carne e peixe sempre bem cozinhados.', '',
     'COMO RESPONDER', 'Responde só com as 5 receitas dentro de um único bloco de código, exatamente neste formato, para eu as colar na minha app:', '',
-    '=== RECEITA ===', `Nome: ${ref === 'sopa' ? '(começa por Sopa, Creme, Canja ou Caldo)' : '(nome curto)'}`, `Tipo: ${ref === 'peq' ? 'pequeno-almoço' : '(carne, aves, peixe, ovos, leguminosas ou vegetariano)'}`, 'Tempo: (minutos no total) min', 'Doses: 4', 'Ingredientes:', '- (quantidade) (g, ml, un ou c. sopa) (nome)', '- (se levar sal, põe-no também aqui)', 'A comprar: (os que não tenho, ou "nada")', 'Preparação:', '1. (passo curto; diz em que passo sai a parte do bebé)', 'Parte do bebé: (só os alimentos dele, separados por vírgulas)', 'Quando tirar: (em que momento, antes do sal e dos temperos)', 'Como servir: (como cortar ou esmagar cada alimento, e o fio de azeite)', '=== FIM ==='
+    '=== RECEITA ===', `Nome: ${ref === 'sopa' ? '(começa por Sopa, Creme, Canja ou Caldo)' : '(nome curto)'}`, `Tipo: ${ref === 'peq' ? 'pequeno-almoço' : ref === 'sopa' ? 'sopa' : '(carne, aves, peixe, ovos, leguminosas ou vegetariano)'}`, 'Tempo: (minutos no total) min', 'Doses: 4', 'Ingredientes:', '- (quantidade) (g, ml, un ou c. sopa) (nome)', '- (se levar sal, põe-no também aqui)', 'A comprar: (os que não tenho, ou "nada")', 'Preparação:', '1. (passo curto; diz em que passo sai a parte do bebé)', 'Parte do bebé: (só os alimentos dele, separados por vírgulas)', 'Quando tirar: (em que momento, antes do sal e dos temperos)', 'Como servir: (como cortar ou esmagar cada alimento, e o fio de azeite)', '=== FIM ==='
   ];
   return l.join('\n');
 }
