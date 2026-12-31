@@ -195,7 +195,7 @@ const criaPreparar = ({ semAc, min1, mai1, lig, esc, slug, de, mais, dif, hoje, 
     if (u.fz !== u.d) return { t: `Aquece até ferver a que fizeste ${noD(u.fz)}.`, min: 8 };
     const l = s.usos.filter(x => x === u || (x.m === 'sopa' && u.m === 'sopa' && x.fz === u.fz)), batata = u.a?.c?.Batata && !c.some(x => x[0] === 'Batata');
     const t = !ok ? 'Segue a receita.' : batata ? ('Corta a batata. ' + u.a.dia).replace('. Faz a sopa com os legumes já', ' e faz a sopa com os outros legumes, já') : u.a.dia, gelo = ok && c.some(x => x[2] === 'c') ? ' Vão do congelador direto para a panela.' : '';
-    return { t: t + gelo + (l.length > 1 ? ` Chega também para ${lig(l.slice(1).map(x => nomeD(x.d).toLowerCase()))}.` : '') + (l.some(x => x.bb.length) ? ' Tira a parte do bebé antes do sal.' : ''), min: ok ? u.a.m : u.r.min || 35 };
+    return { t: t + gelo + (l.length > 1 ? ` Chega também para ${lig(l.slice(1).map(x => nomeD(x.d).toLowerCase()))}.` : '') + (l.some(x => x.bb.length) ? ` Tira a parte do bebé antes ${u.r.fora?.length ? 'de juntar ' + lig([...u.r.fora, 'sal']) : 'do sal'}.` : ''), min: ok ? u.a.m : u.r.min || 35 };
   }
   // O jantar conta com a sopa e o prato ao mesmo tempo ao lume
   const minJ = l => Math.max(0, ...l.filter(u => u.m === 'jantar' || u.m === 'sopa').map(u => u.min));

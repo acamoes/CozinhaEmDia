@@ -356,6 +356,15 @@ const RECEITAS = [
   { id: 'sopa-legumes', n: 'Sopa de legumes', t: 'sopa', min: 35, al: [], bf: ['cenoura', 'abobora', 'couve', 'feijao-verde', 'batata', 'cebola'],
     ing: [['Cenoura', 200, 'g', 'fl'], ['Abóbora', 300, 'g', 'fl'], ['Couve lombarda', 200, 'g', 'fl'], ['Feijão-verde', 150, 'g', 'fl'], ['Batata', 300, 'g', 'fl'], ['Cebola', 1, 'un', 'fl'], ['Azeite', 0, '', 'de']],
     passos: ['Coze a cenoura, a abóbora, a batata e a cebola em água sem sal, 20 minutos. Tritura.', 'Junta a couve e o feijão-verde cortados finos e coze mais 12 minutos, até ficarem moles.', 'Junta um fio de azeite. Tira a sopa do bebé, tritura-a e só depois tempera a outra.'] },
+  { id: 'sopa-brocolos', n: 'Sopa de brócolos', t: 'sopa', min: 30, al: [], bf: ['brocolos', 'batata', 'cebola'],
+    ing: [['Brócolos', 500, 'g', 'fl'], ['Batata', 350, 'g', 'fl'], ['Cebola', 1, 'un', 'fl'], ['Alho', 0, '', 'de'], ['Azeite', 0, '', 'de']],
+    passos: ['Coze a batata em cubos, a cebola e o alho em água sem sal, 12 minutos.', 'Junta os brócolos e coze mais 8 minutos, até ficarem moles.', 'Tritura com um fio de azeite. Tira a sopa do bebé e só depois tempera.'] },
+  { id: 'sopa-espinafres', n: 'Sopa de espinafres', t: 'sopa', min: 35, al: [], bf: ['grao', 'abobora', 'batata', 'cebola'], fora: ['espinafres'], aviso: 'Tira a sopa do bebé antes de juntar os espinafres: por causa dos nitratos, só depois dos 12 meses.',
+    ing: [['Espinafres', 300, 'g', 'fl'], ['Grão cozido', 300, 'g', 'me'], ['Abóbora', 300, 'g', 'fl'], ['Batata', 250, 'g', 'fl'], ['Cebola', 1, 'un', 'fl'], ['Alho', 0, '', 'de'], ['Azeite', 0, '', 'de']],
+    passos: ['Coze a abóbora, a batata, a cebola e o alho em água sem sal, 20 minutos. Junta o grão nos últimos 5.', 'Tritura muito bem com um fio de azeite, para não ficarem peles do grão. Tira a sopa do bebé.', 'Junta os espinafres ao resto, coze 3 minutos, até murcharem, e tempera.'] },
+  { id: 'sopa-agriao', n: 'Sopa de agrião', t: 'sopa', min: 35, al: [], bf: ['feijao', 'abobora', 'batata', 'cebola'], fora: ['agrião'], aviso: 'Tira a sopa do bebé antes de juntar o agrião, que também pode ter muitos nitratos, como os espinafres.',
+    ing: [['Agrião', 200, 'g', 'fl'], ['Feijão branco cozido', 300, 'g', 'me'], ['Abóbora', 300, 'g', 'fl'], ['Batata', 250, 'g', 'fl'], ['Cebola', 1, 'un', 'fl'], ['Alho', 0, '', 'de'], ['Azeite', 0, '', 'de']],
+    passos: ['Coze a abóbora, a batata, a cebola e o alho em água sem sal, 20 minutos. Junta o feijão nos últimos 5.', 'Tritura muito bem com um fio de azeite, para não ficarem peles do feijão. Tira a sopa do bebé.', 'Junta ao resto as folhas de agrião bem lavadas, coze 5 minutos e tempera.'] },
   { id: 'canja', n: 'Canja de frango com arroz', t: 'sopa', min: 40, al: [], bf: ['frango', 'arroz', 'cenoura', 'cebola'],
     ing: [['Peito ou perna de frango', 300, 'g', 'ta'], ['Arroz', 100, 'g', 'me'], ['Cenoura', 200, 'g', 'fl'], ['Cebola', 1, 'un', 'fl'], ['Azeite', 0, '', 'de']],
     passos: ['Coze o frango com a cebola inteira e a cenoura em cubos em água sem sal, 25 minutos.', 'Tira o frango e desfia-o. Junta o arroz ao caldo e coze 12 minutos.', 'Volta a juntar o frango. Tira a parte do bebé, com pouco caldo, e só depois tempera.'] }
@@ -366,13 +375,13 @@ const TIRADAS = { 'pa-papa-kiwi': 'Papas de aveia com kiwi e amêndoa', 'massa-a
 
 // Ingredientes para escolher em "Cozinhar com o que tenho": [grupo, secção da lista de compras, nomes iguais aos das receitas sempre que existem]
 const DISPENSA = [
-  ['Legumes', 'fl', ['Abóbora', 'Alface', 'Alho-francês', 'Batata', 'Batata-doce', 'Beringela', 'Beterraba', 'Brócolos', 'Cenoura', 'Cogumelos', 'Couve cortada para caldo verde', 'Couve lombarda', 'Couve-flor', 'Curgete', 'Espinafres', 'Feijão-verde', 'Nabo', 'Pepino', 'Pimento', 'Tomate', 'Coentros', 'Salsa']],
+  ['Legumes', 'fl', ['Abóbora', 'Agrião', 'Alface', 'Alho-francês', 'Batata', 'Batata-doce', 'Beringela', 'Beterraba', 'Brócolos', 'Cenoura', 'Cogumelos', 'Couve cortada para caldo verde', 'Couve lombarda', 'Couve-flor', 'Curgete', 'Espinafres', 'Feijão-verde', 'Nabo', 'Pepino', 'Pimento', 'Tomate', 'Coentros', 'Salsa']],
   ['Fruta', 'fl', ['Abacate', 'Banana', 'Kiwi', 'Laranja', 'Limão', 'Maçã', 'Manga', 'Morangos', 'Pera', 'Pêssego']],
-  ['Carne', 'ta', ['Frango inteiro', 'Peito ou perna de frango', 'Coxas de frango', 'Bifes de frango', 'Peito de peru em cubos', 'Carne picada de vaca', 'Vaca para estufar', 'Bifes de vaca', 'Lombinho de porco', 'Bochechas de porco', 'Chouriço', 'Borrego para estufar', 'Coelho', 'Fígado de vitela ou frango']],
+  ['Carne', 'ta', ['Frango inteiro', 'Peito ou perna de frango', 'Coxas de frango', 'Bifes de frango', 'Peito de peru em cubos', 'Carne picada de vaca', 'Vaca para estufar', 'Bifes de vaca', 'Lombinho de porco', 'Bacon', 'Bochechas de porco', 'Chouriço', 'Borrego para estufar', 'Coelho', 'Fígado de vitela ou frango']],
   ['Peixe e marisco', 'pe', ['Pescada em postas', 'Filetes de pescada', 'Lombos de salmão', 'Bacalhau demolhado', 'Douradas', 'Sardinha ou carapau', 'Carapaus', 'Camarão', 'Lulas']],
   ['Ovos, leite e queijo', 'fr', ['Ovos', 'Leite', 'Iogurte natural', 'Queijo fresco', 'Queijo ralado', 'Natas', 'Manteiga', 'Tofu natural']],
   ['Leguminosas', 'me', ['Lentilhas', 'Lentilhas vermelhas', 'Grão cozido', 'Feijão encarnado cozido', 'Feijão preto cozido', 'Feijão branco cozido']],
   ['Congelados', 'co', ['Ervilhas', 'Legumes congelados', 'Favas']],
-  ['Arroz, massa e pão', 'me', ['Arroz', 'Esparguete', 'Massa penne', 'Massa espirais', 'Massa cotovelos', 'Placas de lasanha', 'Tortilhas de trigo', 'Cuscuz', 'Quinoa', 'Flocos de aveia', 'Farinha de trigo integral', 'Pão de mistura', 'Pão ralado']],
+  ['Arroz, massa e pão', 'me', ['Arroz', 'Esparguete', 'Noodles de trigo', 'Massa penne', 'Massa espirais', 'Massa cotovelos', 'Placas de lasanha', 'Tortilhas de trigo', 'Cuscuz', 'Quinoa', 'Flocos de aveia', 'Farinha de trigo integral', 'Pão de mistura', 'Pão ralado']],
   ['Mercearia', 'me', ['Tomate pelado', 'Atum em azeite', 'Leite de coco', 'Milho', 'Batata palha', 'Soja texturizada', 'Pasta de amendoim 100%', 'Amêndoa moída', 'Tahini 100% sésamo']]
 ];

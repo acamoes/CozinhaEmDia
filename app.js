@@ -848,7 +848,7 @@ const folha = {
     <details><summary>Ver ou mudar o pedido</summary><p style="margin:4px 0 10px">Leva as idades das crianças, os meses do bebé e o que ele já provou. Não leva nomes nem datas de nascimento.</p><textarea class="campo alto" id="pt" aria-label="Pedido">${esc(textoPedido())}</textarea></details><div class="acoes"><button class="b t" data-a="gerar">Mudar a refeição ou o tempo</button></div>`])
 };
 // Como dar a sopa da família ao bebé, e os avisos das receitas de que ele come nesse dia
-const sopaB = e => [...new Map(e.refs.filter(x => x.sopa.length).map(x => [x.s.id, x])).values()].map(x => `<span><b>${esc(x.s.n)}.</b> Tira a dele antes do sal${x.semS.length ? ` e sem ${esc(lig(x.semS.map(nPr)))}, que ainda não provou` : ''}. Tritura-a bem, grossa, e dá-a à colher.</span>`).join('');
+const sopaB = e => [...new Map(e.refs.filter(x => x.sopa.length).map(x => [x.s.id, x])).values()].map(x => `<span><b>${esc(x.s.n)}.</b> Tira a dele antes ${x.s.fora?.length ? 'de juntar ' + esc(lig([...x.s.fora, 'sal'])) : 'do sal'}${x.semS.length ? ` e sem ${esc(lig(x.semS.map(nPr)))}, que ainda não provou` : ''}. Tritura-a bem, grossa, e dá-a à colher.</span>`).join('');
 const avisosB = (e, d) => [...new Set([...e.refs.flatMap(x => [x.sopa.length && x.s, x.main.length && x.r]), pequenoB(d, e) && prato(d, 'peq')].filter(Boolean))].filter(r => avisosR(r).length).map(r => `<span><b>${esc(r.n)}.</b> ${esc(avisosR(r).join(' '))}</span>`).join('');
 const avisosR = r => [r.aviso, r.minha && r.nota].filter(Boolean);
 
