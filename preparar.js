@@ -61,6 +61,7 @@ const criaPreparar = ({ semAc, min1, mai1, lig, esc, slug, de, mais, dif, hoje, 
     lasanha: { p: [{ ...LASANHA, cru: 1 }], dia: 'Leva ao forno a 190 °C, 35 a 40 minutos, e faz a salada.', m: 45 },
     'lasanha-lentilhas': { p: [LASANHA], dia: 'Leva ao forno a 190 °C, 35 a 40 minutos, e faz a salada.', m: 45 },
     'bolonhesa-soja': { p: [{ n: 'Bolonhesa de soja', min: 35, bb: 1, c: { Cebola: 'picada', Cenoura: 'ralada' }, faz: 'Refoga a cebola e a cenoura, junta o tomate e deixa apurar 15 minutos. Tira o molho do bebé e junta a soja demolhada, mais 10 minutos.' }], dia: 'Coze o esparguete e aquece o molho.', m: 15 },
+    bolonhesa: { p: [{ n: 'Molho à bolonhesa', min: 40, cru: 1, bb: 1, c: { Cebola: 'picada', Cenoura: 'ralada' }, faz: 'Refoga a cebola e a cenoura com alho e louro. Junta a carne e desfá-la com a colher. Quando perder a cor, junta o tomate e coze 20 minutos em lume brando.' }], dia: 'Coze o esparguete e aquece o molho.', m: 15 },
     'wrap-atum': { c: { Cenoura: 'ralada' }, dia: 'Mistura o atum com o iogurte, corta os outros legumes e aquece as tortilhas.', m: 15 },
     'massa-camarao': { p: [{ n: 'Molho de tomate e alho', min: 15, faz: 'Aloura o alho em azeite, junta o tomate e deixa apurar 10 minutos.' }], c: { 'Brócolos': 'em raminhos' }, dia: 'Coze a massa com os brócolos. Aquece o molho e coze nele o camarão.', m: 20 },
     'arroz-tofu': { c: { Cebola: 'picada', Cenoura: 'ralada', Curgete: 'em cubos pequenos' }, dia: 'Doura o tofu com a cebola, junta o arroz e a cenoura e, no fim, a curgete.', m: 30 }
