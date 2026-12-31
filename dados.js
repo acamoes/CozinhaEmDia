@@ -149,9 +149,6 @@ const RECEITAS = [
   { id: 'pa-papa-pera', n: 'Papas de aveia com pera e canela', t: 'peq', forma: 'papa', min: 10, al: ['leite', 'trigo'], bf: ['aveia', 'pera'], aviso: 'Coze a aveia do bebé à parte, com água ou o leite dele. Leite de vaca só depois dos 12 meses.',
     ing: [['Flocos de aveia', 200, 'g', 'me'], ['Leite', 800, 'ml', 'fr'], ['Pera', 3, 'un', 'fl'], ['Canela', 0, '', 'de']],
     passos: ['Coze a aveia no leite 5 minutos, a mexer.', 'Junta a pera ralada ou em cubos.', 'Polvilha com canela. A pera madura já adoça.'] },
-  { id: 'pa-papa-kiwi', n: 'Papas de aveia com kiwi e amêndoa', t: 'peq', forma: 'papa', min: 10, al: ['leite', 'trigo', 'nozes'], bf: ['aveia', 'kiwi', 'amendoa'], aviso: 'Coze a aveia do bebé à parte, com água ou o leite dele. Leite de vaca só depois dos 12 meses.',
-    ing: [['Flocos de aveia', 200, 'g', 'me'], ['Leite', 800, 'ml', 'fr'], ['Kiwi', 4, 'un', 'fl'], ['Amêndoa moída', 40, 'g', 'me']],
-    passos: ['Coze a aveia no leite 5 minutos, a mexer.', 'Envolve a amêndoa moída.', 'Serve com o kiwi esmagado ou em cubos.'] },
   { id: 'pa-papa-maca', n: 'Papas de aveia com maçã e pasta de amendoim', t: 'peq', forma: 'papa', min: 12, al: ['leite', 'trigo', 'amendoim'], bf: ['aveia', 'maca', 'amendoim'], aviso: 'Coze a aveia do bebé à parte, com água ou o leite dele. Leite de vaca só depois dos 12 meses.',
     ing: [['Flocos de aveia', 200, 'g', 'me'], ['Leite', 800, 'ml', 'fr'], ['Maçã', 2, 'un', 'fl'], ['Pasta de amendoim 100%', 40, 'g', 'me']],
     passos: ['Coze a maçã ralada com a aveia e o leite, 7 minutos.', 'Junta a pasta de amendoim fora do lume e mexe bem.'] },
@@ -188,9 +185,9 @@ const RECEITAS = [
   { id: 'bolonhesa-lentilhas', n: 'Esparguete com bolonhesa de lentilhas', t: 'leg', min: 35, al: ['trigo'], bf: ['lentilhas', 'cenoura', 'cebola', 'trigo', 'tomate'],
     ing: [['Esparguete', 400, 'g', 'me'], ['Lentilhas vermelhas', 250, 'g', 'me'], ['Tomate pelado', 800, 'g', 'me'], ['Cenoura', 200, 'g', 'fl'], ['Cebola', 1, 'un', 'fl'], ['Azeite', 0, '', 'de'], ['Orégãos', 0, '', 'de']],
     passos: ['Refoga a cebola e a cenoura raladas em azeite.', 'Junta as lentilhas, o tomate e 300 ml de água. Coze 20 minutos em lume brando.', 'Tira a parte do bebé. Tempera o molho e serve com o esparguete.'] },
-  { id: 'arroz-frango', n: 'Arroz de frango com ervilhas', t: 'aves', min: 40, al: [], bf: ['frango', 'cenoura', 'ervilhas', 'cebola', 'arroz'],
-    ing: [['Peito ou perna de frango', 600, 'g', 'ta'], ['Arroz', 320, 'g', 'me'], ['Ervilhas', 200, 'g', 'co'], ['Cenoura', 200, 'g', 'fl'], ['Cebola', 1, 'un', 'fl'], ['Azeite', 0, '', 'de']],
-    passos: ['Coze o frango com a cenoura em água sem sal, 20 minutos. Guarda o caldo.', 'Refoga a cebola, junta o arroz e o dobro do volume em caldo.', 'A meio, junta as ervilhas e o frango desfiado. Tira a parte do bebé e tempera.'] },
+  { id: 'arroz-frango', n: 'Arroz de frango com brócolos', t: 'aves', min: 40, al: [], bf: ['frango', 'cenoura', 'brocolos', 'cebola', 'arroz'],
+    ing: [['Peito ou perna de frango', 600, 'g', 'ta'], ['Arroz', 320, 'g', 'me'], ['Brócolos', 300, 'g', 'fl'], ['Cenoura', 200, 'g', 'fl'], ['Cebola', 1, 'un', 'fl'], ['Azeite', 0, '', 'de']],
+    passos: ['Coze o frango com a cenoura em água sem sal, 20 minutos. Guarda o caldo.', 'Refoga a cebola, junta o arroz e o dobro do volume em caldo.', 'A meio, junta os brócolos em raminhos e o frango desfiado. Tira a parte do bebé e tempera.'] },
   { id: 'frango-assado', n: 'Frango assado com batata-doce', t: 'aves', min: 75, al: [], bf: ['frango', 'batata-doce', 'cenoura'], fora: ['salada'],
     ing: [['Frango inteiro', 1400, 'g', 'ta'], ['Batata-doce', 900, 'g', 'fl'], ['Cenoura', 300, 'g', 'fl'], ['Limão', 1, 'un', 'fl'], ['Alface', 1, 'un', 'fl'], ['Alho', 0, '', 'de'], ['Azeite', 0, '', 'de']],
     passos: ['Aquece o forno a 200 °C. Esfrega o frango com alho, limão e azeite.', 'Põe os legumes à volta, com um tabuleiro à parte sem sal para o bebé.', 'Assa 1 hora, até o suco sair transparente. Serve com salada.'] },
@@ -230,9 +227,6 @@ const RECEITAS = [
   { id: 'frango-pure', n: 'Frango grelhado com puré e brócolos', t: 'aves', min: 40, al: ['leite'], bf: ['frango', 'batata', 'brocolos'], fora: ['manteiga'],
     ing: [['Bifes de frango', 600, 'g', 'ta'], ['Batata', 900, 'g', 'fl'], ['Brócolos', 500, 'g', 'fl'], ['Leite', 200, 'ml', 'fr'], ['Manteiga', 0, '', 'de'], ['Limão', 1, 'un', 'fl']],
     passos: ['Coze as batatas em água sem sal, 20 minutos. Coze os brócolos nos últimos 6.', 'Tira a parte do bebé e desfaz o resto com leite e manteiga.', 'Grelha os bifes com limão até ficarem bem passados.'] },
-  { id: 'massa-atum', n: 'Massa com atum e tomate', t: 'peixe', min: 20, al: ['peixe', 'trigo'], bf: ['trigo', 'cebola', 'tomate'], fora: ['atum', 'milho'], aviso: 'O atum de conserva tem sal: não é para o bebé.',
-    ing: [['Massa penne', 400, 'g', 'me'], ['Atum em azeite', 3, 'latas', 'me'], ['Tomate pelado', 400, 'g', 'me'], ['Cebola', 1, 'un', 'fl'], ['Milho', 1, 'latas', 'me'], ['Orégãos', 0, '', 'de']],
-    passos: ['Coze a massa.', 'Refoga a cebola, junta o tomate e deixa apurar 10 minutos.', 'Tira um pouco de massa e molho para o bebé. Junta o atum e o milho ao resto.'] },
   { id: 'filetes-arroz', n: 'Filetes de pescada no forno com arroz de tomate', t: 'peixe', min: 40, al: ['peixe', 'trigo'], bf: ['pescada', 'arroz', 'tomate'], fora: ['pão ralado'], aviso: 'Assa um filete simples, sem pão ralado nem sal, para o bebé.',
     ing: [['Filetes de pescada', 700, 'g', 'pe'], ['Pão ralado', 80, 'g', 'me'], ['Arroz', 300, 'g', 'me'], ['Tomate', 400, 'g', 'fl'], ['Cebola', 1, 'un', 'fl'], ['Limão', 1, 'un', 'fl'], ['Azeite', 0, '', 'de']],
     passos: ['Pincela os filetes com azeite e limão e passa por pão ralado.', 'Forno a 200 °C, 15 minutos.', 'Refoga a cebola e o tomate, junta o arroz e água, e coze até ficar malandrinho.'] },
@@ -254,9 +248,6 @@ const RECEITAS = [
   { id: 'bras-legumes', n: 'Legumes à Brás', t: 'ovo', min: 30, al: ['ovo'], bf: ['cenoura', 'curgete', 'alho-frances'], fora: ['ovo', 'batata palha'], aviso: 'A batata palha é um processado com sal. Para o bebé, só os legumes salteados, sem ela.',
     ing: [['Ovos', 7, 'un', 'fr'], ['Alho-francês', 2, 'un', 'fl'], ['Cenoura', 300, 'g', 'fl'], ['Curgete', 300, 'g', 'fl'], ['Batata palha', 200, 'g', 'me'], ['Salsa', 1, 'molho', 'fl'], ['Azeite', 0, '', 'de']],
     passos: ['Salteia o alho-francês, a cenoura e a curgete em tiras finas até ficarem moles.', 'Tira os legumes do bebé. Junta a batata palha ao resto.', 'Envolve os ovos batidos em lume brando até cozinharem. Polvilha com salsa.'] },
-  { id: 'arroz-lentilhas', n: 'Arroz de lentilhas com iogurte', t: 'leg', min: 35, al: ['leite'], bf: ['lentilhas', 'cenoura', 'cebola', 'iogurte', 'arroz'],
-    ing: [['Lentilhas', 300, 'g', 'me'], ['Arroz', 240, 'g', 'me'], ['Cenoura', 300, 'g', 'fl'], ['Cebola', 2, 'un', 'fl'], ['Iogurte natural', 2, 'un', 'fr'], ['Cominhos', 0, '', 'de'], ['Azeite', 0, '', 'de']],
-    passos: ['Coze as lentilhas 10 minutos. Junta o arroz e a cenoura ralada e coze mais 15.', 'Tira a parte do bebé e tempera o resto com cominhos.', 'Cobre com cebola bem dourada e serve com iogurte.'] },
   { id: 'arroz-curgete', n: 'Arroz de curgete com ovo', t: 'ovo', min: 35, al: ['ovo'], bf: ['ovo', 'curgete', 'arroz', 'cebola'],
     ing: [['Arroz', 320, 'g', 'me'], ['Curgete', 600, 'g', 'fl'], ['Ovos', 5, 'un', 'fr'], ['Cebola', 1, 'un', 'fl'], ['Alho', 0, '', 'de'], ['Azeite', 0, '', 'de']],
     passos: ['Coze os ovos 10 minutos.', 'Refoga a cebola e o alho em azeite. Junta a curgete em cubos e deixa amolecer 5 minutos.', 'Junta o arroz e o triplo do volume em água a ferver. Coze 15 minutos, até ficar malandrinho.', 'Tira a parte do bebé e tempera o resto. Serve com os ovos cortados.'] },
@@ -288,9 +279,6 @@ const RECEITAS = [
   { id: 'sopa-lentilhas-brocolos', n: 'Sopa de lentilhas e brócolos', t: 'sopa', min: 30, al: [], bf: ['lentilhas', 'brocolos', 'batata'],
     ing: [['Lentilhas vermelhas', 150, 'g', 'me'], ['Brócolos', 400, 'g', 'fl'], ['Batata', 400, 'g', 'fl'], ['Azeite', 0, '', 'de']],
     passos: ['Coze as lentilhas e a batata em cubos em água sem sal, 15 minutos.', 'Junta os brócolos e coze mais 8 minutos, até ficarem moles.', 'Tritura com um fio de azeite. Tira a sopa do bebé e só depois tempera.'] },
-  { id: 'creme-ervilhas', n: 'Creme de ervilhas', t: 'sopa', min: 25, al: [], bf: ['ervilhas', 'batata'],
-    ing: [['Ervilhas', 500, 'g', 'co'], ['Batata', 350, 'g', 'fl'], ['Azeite', 0, '', 'de']],
-    passos: ['Coze a batata em cubos em água sem sal, 12 minutos.', 'Junta as ervilhas e coze mais 8 minutos.', 'Tritura muito bem com um fio de azeite. Tira a sopa do bebé e só depois tempera.'] },
   { id: 'creme-abobora-lentilhas', n: 'Creme de abóbora e lentilhas', t: 'sopa', min: 30, al: [], bf: ['abobora', 'lentilhas', 'batata'],
     ing: [['Abóbora', 700, 'g', 'fl'], ['Lentilhas vermelhas', 120, 'g', 'me'], ['Batata', 200, 'g', 'fl'], ['Azeite', 0, '', 'de']],
     passos: ['Corta a abóbora e a batata em cubos.', 'Coze tudo com as lentilhas em água sem sal, 20 minutos.', 'Tritura com um fio de azeite. Tira a sopa do bebé e só depois tempera.'] },
@@ -321,13 +309,13 @@ const RECEITAS = [
   { id: 'sopa-legumes', n: 'Sopa de legumes', t: 'sopa', min: 35, al: [], bf: ['cenoura', 'abobora', 'couve', 'feijao-verde', 'batata', 'cebola'],
     ing: [['Cenoura', 200, 'g', 'fl'], ['Abóbora', 300, 'g', 'fl'], ['Couve lombarda', 200, 'g', 'fl'], ['Feijão-verde', 150, 'g', 'fl'], ['Batata', 300, 'g', 'fl'], ['Cebola', 1, 'un', 'fl'], ['Azeite', 0, '', 'de']],
     passos: ['Coze a cenoura, a abóbora, a batata e a cebola em água sem sal, 20 minutos. Tritura.', 'Junta a couve e o feijão-verde cortados finos e coze mais 12 minutos, até ficarem moles.', 'Junta um fio de azeite. Tira a sopa do bebé, tritura-a e só depois tempera a outra.'] },
-  { id: 'caldo-verde', n: 'Caldo verde', t: 'sopa', min: 30, al: [], bf: ['batata', 'couve', 'cebola'], fora: ['chouriço'], aviso: 'O chouriço é um processado com sal: junta-o só nos pratos dos outros.',
-    ing: [['Batata', 600, 'g', 'fl'], ['Couve cortada para caldo verde', 300, 'g', 'fl'], ['Cebola', 1, 'un', 'fl'], ['Chouriço', 100, 'g', 'ta'], ['Alho', 0, '', 'de'], ['Azeite', 0, '', 'de']],
-    passos: ['Coze a batata, a cebola e o alho em água sem sal, 20 minutos. Tritura.', 'Junta a couve e coze 8 minutos, até ficar mole. Junta um fio de azeite.', 'Tira a sopa do bebé e tritura-a. Tempera o resto e serve com o chouriço às rodelas, cozido à parte.'] },
   { id: 'canja', n: 'Canja de frango com arroz', t: 'sopa', min: 40, al: [], bf: ['frango', 'arroz', 'cenoura', 'cebola'],
     ing: [['Peito ou perna de frango', 300, 'g', 'ta'], ['Arroz', 100, 'g', 'me'], ['Cenoura', 200, 'g', 'fl'], ['Cebola', 1, 'un', 'fl'], ['Azeite', 0, '', 'de']],
     passos: ['Coze o frango com a cebola inteira e a cenoura em cubos em água sem sal, 25 minutos.', 'Tira o frango e desfia-o. Junta o arroz ao caldo e coze 12 minutos.', 'Volta a juntar o frango. Tira a parte do bebé, com pouco caldo, e só depois tempera.'] }
 ];
+
+// Receitas que saíram da app. O nome fica para os dias passados; num dia por vir em que uma estivesse guardada, a app sugere outra
+const TIRADAS = { 'pa-papa-kiwi': 'Papas de aveia com kiwi e amêndoa', 'massa-atum': 'Massa com atum e tomate', 'arroz-lentilhas': 'Arroz de lentilhas com iogurte', 'creme-ervilhas': 'Creme de ervilhas', 'caldo-verde': 'Caldo verde' };
 
 // Ingredientes para escolher em "Cozinhar com o que tenho": [grupo, secção da lista de compras, nomes iguais aos das receitas sempre que existem]
 const DISPENSA = [
