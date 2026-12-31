@@ -9,6 +9,7 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 - As receitas podem minimizar-se para uma barra fina, para o calendário ficar maior.
 - Etiquetas por tipo de prato: carne a laranja, peixe a azul, aves a amarelo e vegetariano a verde.
 - Prato do bebé feito a partir do prato da família, com um alergénio de cada vez.
+- Lista dos ingredientes que o bebé já provou, com a data e como correu. Cresce com cada registo.
 - Receitas próprias, escritas à mão ou coladas em texto. A app procura sal, açúcar, mel, processados, alergénios e risco de engasgamento, e só as usa para o bebé depois de confirmadas.
 - Notas de 1 a 5 estrelas por pessoa, que mudam as sugestões da semana.
 - "Cozinhar com o que tenho": escolhe ingredientes, copia o pedido para o ChatGPT e cola a resposta na app.
