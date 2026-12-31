@@ -6,7 +6,8 @@ const criaPreparar = ({ semAc, min1, mai1, lig, esc, slug, de, mais, dif, hoje, 
      Bebé: a parte dele vai logo para o congelador (AESAN: legumes cozinhados no frigorífico só se forem comidos no mesmo dia; NHS: 2 dias no máximo, e 24 horas depois de descongelar).
      Um prato que só se acaba no dia, e de que o bebé come, fica no frigorífico no máximo 2 dias (NHS).
      Carne e peixe crus: 1 a 2 dias no frigorífico (CUF, USDA). Arroz e massa cozem-se no dia (arroz: 24 horas no máximo).
-     Sopa: nunca se congela nem se faz antes, a pedido da família. Só se deixam os legumes cortados, 3 dias no máximo (Virginia Tech aceita 2 a 4); a batata só de véspera e dentro de água.
+     Sopa: nunca se congela nem se faz antes, a pedido da família. Só se deixam os legumes cortados: 3 dias no máximo no frigorífico (Virginia Tech aceita 2 a 4) e, para depois, crus no congelador.
+     A DECO manda escaldar quase todos para durarem até 12 meses; aqui são poucos dias e é para sopa. A batata não se congela: só de véspera e dentro de água.
      A mesma sopa em jantares seguidos é uma panela só, feita no primeiro dia: chega até 2 dias depois, também para o bebé (NHS). */
   const FRIO = 3, FRIOB = 2, CRU = 2, PANELA = 3;
   const FONTES = [
@@ -114,10 +115,10 @@ const criaPreparar = ({ semAc, min1, mai1, lig, esc, slug, de, mais, dif, hoje, 
   const sopaR = r => r.t !== 'peq' && eSopa(r);
   // O dia em que se faz a sopa do jantar d: a mesma sopa em jantares seguidos é uma panela só, até 3 jantares
   function diaPanela(d, id) { let n = 0; while (n < 30 && prato(mais(d, -n - 1), 'sopa')?.id === id) n++; return mais(d, -(n % PANELA)); }
-  // O que se deixa cortado para uma refeição, e onde se guarda. Os legumes da sopa ficam só no frigorífico
+  // O que se deixa cortado para uma refeição, e onde se guarda. Para sopa todos se congelam crus, menos a batata
   function cortaDe(u) {
     const sopa = sopaR(u.r); if (u.i < 1) return [];
-    return Object.entries(u.a?.c || {}).map(([n, c]) => sopa && n === 'Batata' ? [n, c + ', dentro de água', u.i <= 1 ? 'f' : ''] : [n, c, u.i <= FRIO ? 'f' : !sopa && CONGELA.includes(n) ? 'c' : '']).filter(x => x[2]);
+    return Object.entries(u.a?.c || {}).map(([n, c]) => sopa && n === 'Batata' ? [n, c + ', dentro de água', u.i <= 1 ? 'f' : ''] : [n, c, u.i <= FRIO ? 'f' : sopa || CONGELA.includes(n) ? 'c' : '']).filter(x => x[2]);
   }
 
   function sessao(D) {
@@ -181,8 +182,8 @@ const criaPreparar = ({ semAc, min1, mai1, lig, esc, slug, de, mais, dif, hoje, 
   function sopaNoDia(s, u, c, ok) {
     if (u.fz !== u.d) return { t: `Aquece até ferver a que fizeste ${noD(u.fz)}.`, min: 8 };
     const l = s.usos.filter(x => x === u || (x.m === 'sopa' && u.m === 'sopa' && x.fz === u.fz)), batata = u.a?.c?.Batata && !c.some(x => x[0] === 'Batata');
-    const t = !ok ? 'Segue a receita.' : batata ? ('Corta a batata. ' + u.a.dia).replace('. Faz a sopa com os legumes já', ' e faz a sopa com os outros legumes, já') : u.a.dia;
-    return { t: t + (l.length > 1 ? ` Chega também para ${lig(l.slice(1).map(x => nomeD(x.d).toLowerCase()))}.` : '') + (l.some(x => x.bb.length) ? ' Tira a parte do bebé antes do sal.' : ''), min: ok ? u.a.m : u.r.min || 35 };
+    const t = !ok ? 'Segue a receita.' : batata ? ('Corta a batata. ' + u.a.dia).replace('. Faz a sopa com os legumes já', ' e faz a sopa com os outros legumes, já') : u.a.dia, gelo = ok && c.some(x => x[2] === 'c') ? ' Vão do congelador direto para a panela.' : '';
+    return { t: t + gelo + (l.length > 1 ? ` Chega também para ${lig(l.slice(1).map(x => nomeD(x.d).toLowerCase()))}.` : '') + (l.some(x => x.bb.length) ? ' Tira a parte do bebé antes do sal.' : ''), min: ok ? u.a.m : u.r.min || 35 };
   }
   // O jantar conta com a sopa e o prato ao mesmo tempo ao lume
   const minJ = l => Math.max(0, ...l.filter(u => u.m === 'jantar' || u.m === 'sopa').map(u => u.min));
@@ -215,7 +216,7 @@ const criaPreparar = ({ semAc, min1, mai1, lig, esc, slug, de, mais, dif, hoje, 
     const a = plano(r); if (!a || (!a.p?.length && !Object.keys(a.c || {}).length)) return '';
     const g = a.p?.length ? a.p.every(p => p.ng) ? ' Aguenta 3 dias no frigorífico. Não congeles.' : ' Aguenta 3 dias no frigorífico, ou congela.' : '';
     const c = Object.entries(a.c || {}).map(([n, x]) => `${min1(n)} ${x}`);
-    const h = a.p?.length ? '' : sopaR(r) ? ` Aguentam 3 dias no frigorífico.${a.c.Batata ? ' A batata só se corta de véspera, dentro de água.' : ''} A sopa faz-se no dia.` : ' Aguentam 3 dias no frigorífico.';
+    const h = a.p?.length ? '' : sopaR(r) ? ` Aguentam 3 dias no frigorífico. Para depois, congela-os crus.${a.c.Batata ? ' A batata não se congela: corta-a no dia, ou na véspera e dentro de água.' : ''}` : ' Aguentam 3 dias no frigorífico.';
     return `<div class="adi"><b>Para adiantar</b><p>${esc([...(a.p || []).map(p => `${mai1(min1(p.n || r.n))}, ${p.min} min.`), c.length ? mai1(lig(c)) + '.' : ''].filter(Boolean).join(' '))}${g}${h}</p><p>No dia: ${esc(min1(a.dia))} ${a.m} min.</p></div>`;
   }
 
@@ -249,7 +250,7 @@ const criaPreparar = ({ semAc, min1, mai1, lig, esc, slug, de, mais, dif, hoje, 
   }
   function regras(D) {
     const ate = nomeD(mais(D, FRIO)).toLowerCase(), sab = !semData();
-    return `<section class="gdr" aria-labelledby="gdr"><h2 id="gdr">Guardar sem riscos</h2><ul><li><b>Sem sal.</b> Nada do que adiantas leva sal. Tempera no dia, no prato da família.</li><li><b>Arrefecer depressa.</b> Divide por caixas baixas e põe no frio em menos de 2 horas.</li><li><b>Frigorífico até ${ate}.</b> O que é para depois congela-se logo, com o nome e o dia escritos na caixa.</li><li><b>Sopa no próprio dia.</b> Ficam só os legumes cortados, até ${ate}. A batata corta-se no dia, ou na véspera e dentro de água. Se a sopa der para dois jantares, a do segundo fica no frigorífico.</li><li><b>Arroz e massa no próprio dia.</b> O arroz cozido só aguenta 24 horas no frigorífico.</li><li><b>Carne e peixe crus</b> ficam no frigorífico até 2 dias depois de comprados.</li><li><b>Descongelar no frigorífico,</b> de um dia para o outro, nunca na bancada. Aquece até ferver, e só uma vez.</li></ul>
+    return `<section class="gdr" aria-labelledby="gdr"><h2 id="gdr">Guardar sem riscos</h2><ul><li><b>Sem sal.</b> Nada do que adiantas leva sal. Tempera no dia, no prato da família.</li><li><b>Arrefecer depressa.</b> Divide por caixas baixas e põe no frio em menos de 2 horas.</li><li><b>Frigorífico até ${ate}.</b> O que é para depois congela-se logo, com o nome e o dia escritos na caixa.</li><li><b>Sopa no próprio dia.</b> Ficam só os legumes cortados: no frigorífico até ${ate}, no congelador para depois. Congelam-se crus, sem escaldar, porque é por poucos dias, e vão direto para a panela. A batata não se congela: corta-se no dia, ou na véspera e dentro de água. Se a sopa der para dois jantares, a do segundo fica no frigorífico.</li><li><b>Arroz e massa no próprio dia.</b> O arroz cozido só aguenta 24 horas no frigorífico.</li><li><b>Carne e peixe crus</b> ficam no frigorífico até 2 dias depois de comprados.</li><li><b>Descongelar no frigorífico,</b> de um dia para o outro, nunca na bancada. Aquece até ferver, e só uma vez.</li></ul>
       ${sab ? '<div class="nota"><b>A parte do bebé</b><span>Menos a sopa, vai toda para o congelador, em doses pequenas, mesmo a do dia seguinte.</span><span>Depois de descongelada, dá-a nas 24 horas seguintes. Aquece até ferver, deixa arrefecer e prova antes de lhe dar.</span><span>A sopa dele tira-se da panela antes do sal. A do jantar seguinte fica no frigorífico: o NHS aceita até 2 dias; a AESAN, mais cautelosa, só no próprio dia.</span><span>O que sobrar no prato dele deita-se fora.</span></div>' : ''}
       <details><summary>Fontes</summary><ul class="fontes">${FONTES.map(([n, u]) => `<li><a href="${u}">${n}</a></li>`).join('')}</ul></details></section>`;
   }
@@ -263,7 +264,7 @@ const criaPreparar = ({ semAc, min1, mai1, lig, esc, slug, de, mais, dif, hoje, 
     <div class="opp"><label><span>Dia de preparar</span><select class="campo" id="pr-dia" data-c="prepD">${[6, 0, 1, 2, 3, 4, 5].map(i => `<option value="${i}" ${g.dia === i ? 'selected' : ''}>${DIAP[i]}</option>`).join('')}</select></label><div><span id="pr-tl">Tempo que tens</span><div class="modo leve" role="group" aria-labelledby="pr-tl">${TEMPOS.map(([n, t]) => `<button id="pr-t${n}" data-a="prepT" data-n="${n}" aria-pressed="${g.min === n}">${t}</button>`).join('')}</div></div></div>`;
     if (!s.usos.length) return h + `<div class="nadaC"><h2>Ainda não há refeições nestes dias</h2><p>Escolhe os pratos de ${datas(s.dias[0], fim)} no <a href="#semana">Calendário</a>. A lista do que podes adiantar faz-se sozinha.</p></div>`;
     const passos = []; let n = 0; const bloco = (t, d, l, cl) => l && passos.push(`<section class="ps ${cl}"><h2>${NUM(++n)}${t}</h2>${d ? `<p>${d}</p>` : ''}${l}</section>`);
-    bloco('Cortar', 'Lava, seca bem e corta cada legume de uma vez só, para todos os pratos que o levam. Junta numa caixa fechada os legumes de cada sopa, que se faz no próprio dia.', s.bancada.length && `<ul class="lc">${s.bancada.map(x => linhaC(s, x)).join('')}</ul>`, 'p-c');
+    bloco('Cortar', 'Lava, seca bem e corta cada legume de uma vez só, para todos os pratos que o levam. Junta os legumes de cada sopa numa caixa, ou num saco se forem para o congelador. A sopa faz-se no próprio dia.', s.bancada.length && `<ul class="lc">${s.bancada.map(x => linhaC(s, x)).join('')}</ul>`, 'p-c');
     bloco('Cozinhar', 'O que demora mais vai primeiro ao lume. Tudo sem sal.', s.faz.length && `<ul class="pcs">${s.faz.map(t => cartao(s, t)).join('')}</ul>`, 'p-p');
     bloco('Só para o bebé', 'Coze sem sal até se esmagar entre dois dedos, e congela em doses.', s.bebe.length && `<ul class="lc">${s.bebe.map(x => linhaB(s, x)).join('')}</ul>`, 'p-b');
     bloco('Carne e peixe crus', 'O que só se cozinha no dia. Congela já o que não é para os dois primeiros dias.', s.crus.length && `<ul class="lc">${s.crus.map(c => linhaR(s, c)).join('')}</ul>`, 'p-r');
