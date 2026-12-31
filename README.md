@@ -14,6 +14,7 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 - Antes do primeiro dia, a linha do bebé diz só leite. Depois, o que é novo em cada dia aparece num bloco cheio, a vermelho se for alergénio, e o que ele já come em etiquetas discretas.
 - Lista dos ingredientes que o bebé já provou, com a data e como correu. Cresce com cada registo.
 - Receitas próprias, escritas à mão ou coladas em texto. A app procura sal, açúcar, mel, processados, alergénios e risco de engasgamento, e só as usa para o bebé depois de confirmadas.
+- Receitas para a airfryer, com filtro próprio em Receitas e no calendário. As de forno que também dão na airfryer dizem a temperatura e o tempo.
 - Notas de 1 a 5 estrelas por pessoa, que mudam as sugestões da semana.
 - "O que tenho em casa" (em Receitas, "Cozinhar com o que tenho"): escolhe ou escreve os ingredientes e a app propõe logo a semana só com pratos que dão com eles, diz o que falta em cada um e guarda-os no calendário. Esses ingredientes já vêm marcados na lista de compras.
 - Para ideias novas com os mesmos ingredientes, a app escreve um pedido para o ChatGPT e lê a resposta.
