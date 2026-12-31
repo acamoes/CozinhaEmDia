@@ -477,3 +477,12 @@ dialog::backdrop{background:#180a2899}
 @media(max-width:760px){.opp{gap:10px;margin-bottom:14px}.opp>*{flex:1 1 100%;justify-content:space-between}.opp .modo button{padding-inline:13px}.opp .campo{flex:0 1 11em}.res{font-size:16.5px}.prepg{margin-top:20px}.ps{margin-top:32px}.pcs{gap:10px}.dps{padding:18px 16px 4px;border-radius:16px}.gdr{padding-inline:2px}.lc label{padding-inline:0}
  nav a{flex:1 1 auto}}
 @media(max-width:350px){nav a{font-size:12px}.opp>*{flex-wrap:wrap;gap:4px 10px}.opp .modo{flex:1 1 100%}.opp .modo button{flex:1 1 0}}
+/* entrada com o código da família */
+.entrada nav{display:none}.entrada .tema{margin-left:auto}.entrada main{padding-bottom:40px}
+.porta{max-width:420px;margin:clamp(8px,11vh,120px) auto 0;text-align:center}
+.porta h1{font-size:clamp(28px,5vw,36px)}.porta>p{margin:10px 0 24px;color:var(--suave);text-wrap:pretty}
+.porta form{display:grid;gap:6px;text-align:left}.porta label{font-weight:600}.porta small{color:var(--suave);font-size:14px}
+.cod{display:flex;gap:8px}.cod .campo{min-height:52px;font-size:18px}.cod .b{flex:none;min-width:6.4em;min-height:52px}
+.porta .mau{color:var(--mau);font-weight:600;min-height:1.5em}.porta .b.p{min-height:52px;font-size:17px}
+.opc .b{min-height:52px}.fb>p.mau{color:var(--mau)}
+.fa-d+.fa-d{padding-top:24px}

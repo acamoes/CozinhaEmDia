@@ -29,7 +29,7 @@ const curtoA = id => min1(nomeA(id).replace(/ \(.*\)/, ''));
 const COLS = ['settings', 'plan', 'tries', 'recipes', 'shop', 'notas', 'prep'];
 const S = Object.fromEntries(COLS.map(c => [c, {}]));
 const PADRAO = { pessoas: [{ id: 'a1', n: 'Adulto 1', t: 'adulto', dose: 1, al: [] }, { id: 'a2', n: 'Adulto 2', t: 'adulto', dose: 1, al: [] }], bebe: { gap: 1 }, almocos: false, peq: true, evitar: '' };
-let db = null, modo = 'espera', prontas = new Set(), falhou = false;
+let db = null, modo = 'espera', prontas = new Set(), falhou = false, online = false;   // online = dados no servidor da família (nuvem.js)
 // familia.abertas[segunda] = { 'data_refeicao': receita }: sugestões ainda por guardar numa semana em que já se mexeu
 const fila = {};           // uma escrita de cada vez por documento
 const LS = 'cozinha-em-dia';
@@ -41,6 +41,7 @@ function grava(col, id, dados) {
   solta();
   if (modo === 'local') { guardaLocal(); return true; }
   const k = col + '/' + id;
+  if (online) { Nuvem.grava(k, dados || null); return true; }
   const corre = async () => {
     const r = db.doc(k), f = () => dados ? r.set(dados) : r.delete();
     try { await f(); } catch (e) {
@@ -61,7 +62,7 @@ async function liga() {
     try { const g = JSON.parse(localStorage.getItem(LS) || '{}'); COLS.forEach(c => Object.assign(S[c], g[c] || {})); solta(); } catch { /* vazio */ }
     aviso(t); desenha();
   };
-  if (!window.claude?.use) return local();
+  if (!window.claude?.use) return ligaNuvem(local);
   const t = setTimeout(() => { if (modo === 'espera') aviso('Está a demorar a ligar aos dados da família…'); }, 10000);
   try { db = await claude.use('db'); } catch { db = null; }
   if (!db) { clearTimeout(t); return local('Não deu para ligar aos dados da família. O que mudares agora fica só neste navegador.'); }
@@ -72,6 +73,38 @@ async function liga() {
     if (modo === 'db') pedeDesenho();
   }, () => { falhou = true; clearTimeout(t); aviso('Perdeu-se a ligação aos dados. Fecha e volta a abrir a página para continuar.'); }));
 }
+// Fora do claude.ai: com o servidor da família os dados são os mesmos em todos os aparelhos; sem ele ficam no navegador
+async function ligaNuvem(local) {
+  const t = setTimeout(() => modo === 'espera' && aviso('Está a demorar a ligar aos dados da família…'), 8000);
+  const r = await Nuvem.liga({
+    muda: (c, id, d) => { if (!S[c]) return; if (d) S[c][id] = d; else delete S[c][id]; },
+    desenha: () => { solta(); if (modo === 'db') pedeDesenho(); },
+    codigo: () => { modo = 'espera'; pedeCodigo(); },
+    recusado: () => toast('Uma alteração não ficou guardada. Repete-a, por favor.'),
+    estado: (p, n) => aviso(!p ? '' : `${p === 'rede' ? 'Sem ligação à internet.' : 'Não deu para ligar aos dados da família.'} ${n ? 'O que mudaste está guardado neste aparelho e segue assim que houver ligação.' : 'Podes continuar: o que mudares segue assim que houver ligação.'}`)
+  });
+  clearTimeout(t); if (r === 'local') return local(); aviso(''); entrou(r);
+}
+function entrou(r) {
+  if (r === 'codigo') return pedeCodigo(); if (r !== 'nuvem') return semRede();
+  online = true; modo = 'db'; document.body.classList.remove('entrada'); desenha();
+  if (Nuvem.vazia() && !Nuvem.vistoVazia) { Nuvem.vistoVazia = true; abre('primeira'); }
+}
+function porta(h) { fecha(); document.body.classList.add('entrada'); delete document.body.dataset.v; aviso(''); $('#main').innerHTML = `<section class="porta">${h}</section>`; }
+function pedeCodigo() {
+  porta(`<h1>Código da família</h1><p>Escreve-o uma vez neste aparelho. A partir daí, o plano é o mesmo para todos.</p>
+    <form data-f="codigo"><input type="text" name="username" autocomplete="username" value="familia" hidden><label for="cod">Código</label><div class="cod"><input class="campo" id="cod" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="200" required aria-describedby="cod-n cod-e"><button class="b" type="button" id="cod-v" data-a="verCod" aria-pressed="false">Mostrar</button></div>
+    <small id="cod-n">Maiúsculas, acentos e espaços não contam.</small><p id="cod-e" class="mau" role="alert"></p><button class="b p" id="cod-b">Entrar</button></form>`);
+  $('#cod').focus({ preventScroll: true });
+}
+function semRede() {
+  porta('<h1>Sem ligação</h1><p>Não deu para chegar aos dados da família. Verifica a internet e tenta outra vez.</p><button class="b p" data-a="outraVez">Tentar outra vez</button>');
+  addEventListener('online', () => location.reload(), { once: true });
+}
+const espera = s => s > 90 ? `${Math.ceil(s / 60)} minutos` : 'um minuto';
+// O que ficou guardado só neste navegador, de antes de haver código
+const antigos = () => { let g; try { g = JSON.parse(localStorage.getItem(LS) || '{}'); } catch { g = null; } return g ? COLS.flatMap(c => Object.entries(g[c] || {}).filter(([, v]) => v && typeof v === 'object').map(([k, v]) => [c, k, v])) : []; };
+const porJuntar = () => antigos().filter(([c, k]) => !S[c][k]);
 function aviso(t) { const a = $('#aviso'); a.textContent = t; a.hidden = !t; }
 let tt;
 function toast(txt, anula) {
@@ -636,7 +669,8 @@ const ecra = {
       ${ev.length ? `<ul class="chips evs">${ev.map((e, i) => `<li><button class="chip" id="ev-${i}" data-a="tiraev" data-n="${i}" aria-label="Tirar ${esc(e)} desta lista">${esc(e)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></li>`).join('')}</ul>` : ''}
       <form class="junta" data-f="evitar"><input class="campo" id="ev-n" aria-labelledby="ev-t" maxlength="60" autocomplete="off" placeholder="${ev.length ? 'Outro ingrediente' : 'Por exemplo, pimento'}"><button class="b">Juntar</button></form>
       ${ev.length ? `<p class="fa-n">${fora ? `${fora === 1 ? 'Uma receita fica' : fora + ' receitas ficam'} de fora das sugestões.` : 'Nenhuma receita leva estes ingredientes.'}</p>` : ''}</section>
-    <section class="fa-d" aria-labelledby="fa-d"><div><h2 id="fa-d">Cópia dos dados</h2><p>Serve para passar a família, o plano, os registos do bebé e as receitas para outro aparelho.${modo === 'local' ? ' <b>Os dados ficam guardados só neste navegador.</b>' : ''}</p></div><div class="acoes"><button class="b" id="cp-d" data-a="copiadados">Copiar os dados</button><button class="b" id="cl-d" data-a="coladados">Colar dados de outro aparelho</button></div></section></div>`;
+    <section class="fa-d" aria-labelledby="fa-d"><div><h2 id="fa-d">Cópia dos dados</h2><p>${online ? 'Para trazeres o que tens no claude.ai, ou para guardares uma cópia da família, do plano, dos registos do bebé e das receitas.' : 'Serve para passar a família, o plano, os registos do bebé e as receitas para outro aparelho.'}${modo === 'local' ? ` <b>Os dados ficam guardados só neste navegador.</b>${FALTA[Nuvem.falta] ? ` ${FALTA[Nuvem.falta]}` : ''}` : ''}</p></div><div class="acoes"><button class="b" id="cp-d" data-a="copiadados">Copiar os dados</button><button class="b" id="cl-d" data-a="coladados">${online ? 'Colar dados' : 'Colar dados de outro aparelho'}</button></div></section>
+    ${online ? `<section class="fa-d" aria-labelledby="fa-o"><div><h2 id="fa-o">Dados online</h2><p>O plano é o mesmo em todos os aparelhos onde se escreveu o código da família. Quem mudar alguma coisa vê-a aparecer nos outros em poucos segundos.</p>${porJuntar().length ? '<p>Este aparelho ainda tem dados de antes de haver código.</p>' : ''}</div><div class="acoes">${porJuntar().length ? '<button class="b" id="ja" data-a="juntaAntigos">Juntar o que falta</button>' : ''}<button class="b" id="sair" data-a="sair">Sair deste aparelho</button></div></section>` : ''}</div>`;
   }
 };
 const liEv = e => `<li><span><b>${e.q}</b><em>${e.ate}</em></span><span>${e.p}</span></li>`;
@@ -649,6 +683,7 @@ const DOSES = [[.5, 'Meia', 'meia dose'], [.75, 'Três quartos', 'três quartos 
 const doseP = p => DOSES.find(d => d[0] === +p.dose)?.[2] || `${num(+p.dose || 0)} doses`;
 // O lugar de cada um à mesa: a dose vê-se na parte do prato que está cheia
 const pratoD = n => { const a = Math.min(n, 1) * 2 * Math.PI, r = 11; return `<svg class="pda" viewBox="0 0 58 40" aria-hidden="true"><path class="talher" d="M3 5v7a3.500 3.500 0 0 0 7 0V5M6.500 5v30M52 35V5c4 3 4.500 10 3 16h-3"/><circle class="bordo" cx="30" cy="20" r="17"/>${!n ? '<path d="M30 14v12M24 20h12"/>' : n >= 1 ? `<circle class="comida" cx="30" cy="20" r="${n > 1 ? 15 : r}"/>` : `<path class="comida" d="M30 20V${20 - r}A${r} ${r} 0 ${n > .5 ? 1 : 0} 1 ${(30 + r * Math.sin(a)).toFixed(2)} ${(20 - r * Math.cos(a)).toFixed(2)}z"/>`}</svg>`; };
+const FALTA = { base: 'Para os ter em todos os aparelhos, falta ligar a base de dados Neon ao projeto no Vercel.', codigo: 'Para os ter em todos os aparelhos, falta a variável CODIGO_FAMILIA no Vercel.', 'codigo-fraco': 'O código da família no Vercel é fraco: precisa de 8 letras ou números, e não pode ter só números.' };
 const idadeP = p => { const i = String(p.i ?? '').trim(), t = /^\d+$/.test(i) ? `${i} ${i === '1' ? 'ano' : 'anos'}` : i; return p.t === 'adulto' ? 'Adulto' + (t ? ', ' + t : '') : t || 'Criança'; };
 const listaEv = () => String(fam().evitar || '').split(',').map(x => x.trim()).filter(Boolean);
 const foraEv = () => receitas().filter(r => conflitos(r).some(c => c.startsWith('a evitar: '))).length;
@@ -781,6 +816,10 @@ const folha = {
     return [L.l, `<form data-f="bebeD" class="fb fa-f" style="padding:0">${data ? `<div><label class="r">Dia<input class="campo" type="date" id="bf" value="${esc(v || (k === 'inicio' && !semData() ? inicioB() : ''))}"></label><p id="bh" role="status"></p>${v ? '<button class="b t" type="button" id="blimpa" data-a="limpaB">Tirar esta data</button>' : ''}</div>`
       : `<div class="opc" role="radiogroup" aria-labelledby="folha-t">${OPB[k].map(([o, n, t]) => `<label><input type="radio" name="bo" id="bo-${o}" value="${o}" ${o === v ? 'checked' : ''}><span><b>${n}</b>${t ? `<small>${t}</small>` : ''}</span></label>`).join('')}</div>${k === 'gap' ? `<p>${L.n}</p>` : ''}`}
     <div id="bv" class="bv" aria-live="polite"></div><div class="fimv"><div class="acoes"><button class="b p" id="bok">Guardar</button><button class="b" type="button" data-a="fecha">Cancelar</button></div></div></form>`]; },
+  primeira: () => { const n = antigos().length; return ['Está ligado', `<p>Os dados da família já ficam online, mas ainda não há lá nada. De onde queres começar?</p>
+    <div class="opc">${n ? '<button class="b p" data-a="juntaAntigos">Usar o que já tenho neste aparelho</button>' : ''}<button class="b ${n ? '' : 'p'}" data-a="coladados">Colar os dados do claude.ai ou de outro aparelho</button><button class="b" data-a="fecha">Começar do zero</button></div>
+    <p>Para trazer os do claude.ai: abre lá a app, vai a Família e toca em "Copiar os dados". O que lá está não muda.</p>`]; },
+  sair: () => ['Sair deste aparelho', `<p>Os dados da família continuam online. Este aparelho deixa de os mostrar até voltares a escrever o código.</p>${Nuvem.porEnviar() ? '<p class="mau">Há alterações que ainda não seguiram por falta de ligação. Se saíres agora, perdem-se.</p>' : ''}<div class="acoes"><button class="b p" data-a="sai">Sair</button><button class="b" data-a="fecha">Ficar</button></div>`],
   coladados: () => ['Colar dados', `<form data-f="dados" class="fb" style="padding:0"><p>No outro aparelho, toca em "Copiar os dados". Depois cola aqui o texto. O que tiver o mesmo dia ou o mesmo nome fica com a versão colada.</p><label class="r">Dados copiados<textarea class="campo" id="dd" required></textarea></label><button class="b p">Juntar estes dados</button></form>`],
   copiadados: ({ t }) => ['Copiar os dados', `<p>O navegador não deixou copiar sozinho. Seleciona o texto e copia-o.</p><textarea class="campo" id="dc" readonly>${esc(t)}</textarea>`],
   // Receita da família: escrita à mão, ou lida de um texto (r)
@@ -996,6 +1035,15 @@ const acoes = {
   ...Preparar.acoes,
   copiadados: async () => { const t = JSON.stringify({ app: LS, ...S }); try { await navigator.clipboard.writeText(t); toast('Dados copiados. Cola-os no outro aparelho.'); } catch { abre('copiadados', { t }); } },
   coladados: () => abre('coladados'),
+  verCod: (x, b) => { const c = $('#cod'), v = c.type === 'password'; c.type = v ? 'text' : 'password'; b.textContent = v ? 'Esconder' : 'Mostrar'; b.setAttribute('aria-pressed', v); c.focus(); },
+  outraVez: () => location.reload(), sair: () => abre('sair'),
+  sai: async () => { if (await Nuvem.sai()) location.reload(); else { fecha(); toast('Não deu para sair sem ligação. Tenta daqui a pouco.'); } },
+  // Só junta o que falta: nada do que a família já tem online muda
+  juntaAntigos: () => {
+    const l = porJuntar(), muda = (de, para) => { try { localStorage.setItem(para, localStorage.getItem(de)); localStorage.removeItem(de); } catch { /* sem armazenamento */ } };
+    if (!l.every(([c, k, v]) => grava(c, k, v))) return; muda(LS, LS + '-antes'); fecha(); desenha();
+    toast('Dados deste aparelho juntos aos da família.', () => { muda(LS + '-antes', LS); l.forEach(([c, k]) => grava(c, k, null)); desenha(); });
+  },
   modo: x => { if (x.v === V.modo) return; if (x.v === 'mes') V.mes = (V.s === seg(hoje()) ? hoje() : V.s).slice(0, 7); else { const p = diasMes(V.mes); if (!p.includes(V.s)) V.s = seg(V.mes + '-01'); if (V.mes === hoje().slice(0, 7)) V.s = seg(hoje()); } V.modo = x.v; desenha(); },
   mes: x => { const a = de((x.n === '0' ? hoje().slice(0, 7) : V.mes) + '-01'); a.setMonth(a.getMonth() + +x.n); V.mes = iso(a).slice(0, 7); desenha(); },
   dia: x => abre('dia', { d: x.d }), verSem: x => { V.modo = 'semana'; V.s = seg(x.d); fecha(); desenha(); scrollTo(0, 0); }, porS: x => abre('por', { id: x.id, s: x.s }),
@@ -1069,6 +1117,15 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target.dataset.f;
+  if (f === 'codigo') {
+    const c = $('#cod'), b = $('#cod-b'), er = $('#cod-e'); if (b.disabled || !c.value.trim()) return; b.disabled = true; b.textContent = 'A entrar…'; er.textContent = '';
+    Nuvem.entra(c.value).then(async r => {
+      if (r.ok) { c.type = 'password'; return entrou(await Nuvem.abre()); }
+      b.disabled = false; b.textContent = 'Entrar';
+      er.textContent = r.erro === 'codigo-errado' ? 'Não é este o código. Confirma-o e tenta outra vez.' : r.erro === 'espera' ? `Foram muitas tentativas. Tenta daqui a ${espera(r.segundos)}.` : r.erro === 'rede' ? 'Sem ligação à internet. Tenta outra vez.' : 'O servidor não respondeu bem. Tenta daqui a pouco.';
+      if (r.erro === 'codigo-errado') c.select(); c.focus();
+    });
+  }
   if (f === 'dados') {
     let x; try { x = JSON.parse($('#dd').value); } catch { x = null; }
     const obj = v => v && typeof v === 'object' && !Array.isArray(v), l = obj(x) && x.app === LS ? COLS.flatMap(c => obj(x[c]) ? Object.entries(x[c]).filter(([k, v]) => /^[\w-]{1,120}$/.test(k) && obj(v)).map(([k, v]) => [c, k, v]) : []) : [];

@@ -24,9 +24,24 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 
 ## Usar
 
-São sete ficheiros e a pasta `img` com o logótipo, sem compilação: `index.html`, `estilo.css`, `dados.js` (alimentos, regras e receitas), `analise.js` (ler receitas, verificá-las e escrever o pedido), `desenhos.js` (os bonecos dos alimentos e o prato do bebé), `preparar.js` (o que se adianta em cada receita e os prazos de conservação) e `app.js`. Abre `index.html` num navegador ou serve a pasta com o GitHub Pages.
+São oito ficheiros e a pasta `img` com o logótipo, sem compilação: `index.html`, `estilo.css`, `dados.js` (alimentos, regras e receitas), `analise.js` (ler receitas, verificá-las e escrever o pedido), `desenhos.js` (os bonecos dos alimentos e o prato do bebé), `preparar.js` (o que se adianta em cada receita e os prazos de conservação), `nuvem.js` (os dados online, onde houver servidor) e `app.js`. Abre `index.html` num navegador ou serve a pasta com o GitHub Pages.
 
-Fora do claude.ai, os dados ficam guardados só no navegador de cada aparelho. Em Família, "Copiar os dados" e "Colar dados de outro aparelho" passam-nos de um para outro. Para pôr só as datas do bebé, abre a app uma vez com `#inicio=aaaa-mm-dd` no fim do endereço (e `&nasc=aaaa-mm-dd`, se quiseres): preenche o que falta e nunca muda datas já postas.
+No claude.ai e no Vercel (ver em baixo) os dados são os mesmos em todos os aparelhos. Nos outros sítios, como o GitHub Pages, ficam guardados só no navegador de cada um. Em Família, "Copiar os dados" e "Colar dados de outro aparelho" passam-nos de um para outro. Para pôr só as datas do bebé, abre a app uma vez com `#inicio=aaaa-mm-dd` no fim do endereço (e `&nasc=aaaa-mm-dd`, se quiseres): preenche o que falta e nunca muda datas já postas.
+
+## Dados online, com o código da família
+
+No Vercel, `api/familia.mjs` guarda os dados numa base de dados Postgres (Neon) e só os mostra a quem escrever o código da família, uma vez em cada aparelho.
+
+1. No projeto do Vercel, em Storage, liga uma base de dados Neon. Ela põe sozinha a variável `DATABASE_URL`.
+2. Em Environment Variables, cria `CODIGO_FAMILIA` com o código que escolheres: pelo menos 8 letras ou números, e não só números. Três ou quatro palavras soltas servem bem. Maiúsculas, acentos e espaços não contam.
+3. Faz Redeploy. As tabelas criam-se sozinhas.
+
+Enquanto faltar alguma destas coisas, a app guarda os dados só no navegador, e em Família diz o que falta.
+
+- O código confirma-se no servidor e nunca está no repositório. Ao fim de 8 tentativas falhadas na mesma ligação, é preciso esperar 15 minutos.
+- Mudar `CODIGO_FAMILIA` e fazer Redeploy fecha a app em todos os aparelhos, que voltam a pedir o código. Os dados ficam.
+- Sem internet, a app abre com a última cópia, e o que se mudar segue quando a ligação voltar. Se dois aparelhos mudarem coisas diferentes ao mesmo tempo, ficam as duas.
+- Para experimentar no computador: `npm install` e `DATABASE_URL=… CODIGO_FAMILIA=… npm run servidor`. Testes do servidor, com um Postgres só para isso: `TESTE_PG=… npm run teste`.
 
 ## Aviso
 
