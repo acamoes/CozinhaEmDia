@@ -7,8 +7,10 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 - Calendário de segunda a domingo: arrasta receitas para os dias, com o rato ou com o dedo.
 - As sugestões aparecem a tracejado e só ficam guardadas quando as aceitas. Largar uma receita guarda só essa.
 - As receitas podem minimizar-se para uma barra fina, para o calendário ficar maior.
-- Etiquetas por tipo de prato: carne a laranja, peixe a azul, aves a amarelo e vegetariano a verde.
-- Prato do bebé feito a partir do prato da família, com um alergénio de cada vez.
+- Etiquetas por tipo de prato: carne a laranja, peixe a azul, aves a amarelo, vegetariano a verde e sopa a roxo.
+- Todos os jantares têm sopa, além do prato. Cada panela sugerida dá para dois jantares seguidos e entra na lista de compras.
+- O bebé come a mesma sopa e o mesmo prato da família, no mesmo dia, sem o que ainda não provou nem o que não pode comer. A linha dele diz "Igual ao jantar" ou o que fica de fora.
+- As sugestões da semana preferem pratos que o bebé possa comer quase inteiros. Os alergénios entram um de cada vez, de dia e à parte.
 - Antes do primeiro dia, a linha do bebé diz só leite. Depois, o que é novo em cada dia aparece num bloco cheio, a vermelho se for alergénio, e o que ele já come em etiquetas discretas.
 - Lista dos ingredientes que o bebé já provou, com a data e como correu. Cresce com cada registo.
 - Receitas próprias, escritas à mão ou coladas em texto. A app procura sal, açúcar, mel, processados, alergénios e risco de engasgamento, e só as usa para o bebé depois de confirmadas.
@@ -19,7 +21,7 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 
 ## Usar
 
-São cinco ficheiros e a pasta `img` com o logótipo, sem compilação: `index.html`, `estilo.css`, `dados.js` (alimentos, regras e receitas), `analise.js` (ler receitas, verificá-las e escrever o pedido) e `app.js`. Abre `index.html` num navegador ou serve a pasta com o GitHub Pages.
+São seis ficheiros e a pasta `img` com o logótipo, sem compilação: `index.html`, `estilo.css`, `dados.js` (alimentos, regras e receitas), `analise.js` (ler receitas, verificá-las e escrever o pedido), `desenhos.js` (os bonecos dos alimentos e o prato do bebé) e `app.js`. Abre `index.html` num navegador ou serve a pasta com o GitHub Pages.
 
 Fora do claude.ai, os dados ficam guardados só no navegador de cada aparelho. Em Família, "Copiar os dados" e "Colar dados de outro aparelho" passam-nos de um para outro. Para pôr só as datas do bebé, abre a app uma vez com `#inicio=aaaa-mm-dd` no fim do endereço (e `&nasc=aaaa-mm-dd`, se quiseres): preenche o que falta e nunca muda datas já postas.
 
