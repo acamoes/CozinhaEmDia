@@ -235,7 +235,8 @@ function refsB(d, pl = plano1) {
   return [a && (a.r ? a : x('almoco', mais(d, -1), 'jantar')), q !== 'almoco' && x('jantar', d, 'jantar')].filter(Boolean);
 }
 // Os alimentos dessas refeições, tirando os pratos com um alergénio misturado que ele ainda não provou
-const mesaB = (d, sim, pl) => { const ok = a => sim[a] < d; return new Set(refsB(d, pl).flatMap(x => [...bfDe(x.s, ok), ...bfDe(x.r, ok)])); };
+// Os da sopa vão também em .sopa: numa sopa triturada não se separa nada, por isso convém estreá-los primeiro
+const mesaB = (d, sim, pl) => { const ok = a => sim[a] < d, l = refsB(d, pl), sopa = new Set(l.flatMap(x => bfDe(x.s, ok))); return Object.assign(new Set([...sopa, ...l.flatMap(x => bfDe(x.r, ok))]), { sopa }); };
 // Alergénios a dar o quanto antes, pela ordem pedida pela família; o ovo inteiro entra 14 dias depois da gema
 const INICIAIS = ['lentilhas', 'brocolos', 'batata'];
 const CEDO = ['trigo', 'gema', 'pescada', 'camarao', 'iogurte', 'amendoim', 'amendoa', 'tofu', 'ovo'];
@@ -287,7 +288,7 @@ function novoDia(E, d, mesa, peq) {
   const h = devido(E, d); let l = h.fixo;
   if (!l) {
     let c = h.pode.filter(x => mesa.has(x.id)); if (!c.length) c = h.pode.filter(x => x.g === 'fru' || x.g === 'out' || peq.has(x.id)); if (!c.length) return;
-    const carne = Object.keys(E.sim).some(i => A[i].g === 'prot' && !A[i].al), v = x => (rico(x.id) ? 2 : 0) + (x.g === 'prot' && !carne ? 3 : 0) + frequencia(x.id) * 2 + (peq.has(x.id) ? .5 : 0) - h.pode.indexOf(x) * .05;
+    const carne = Object.keys(E.sim).some(i => A[i].g === 'prot' && !A[i].al), v = x => (mesa.sopa?.has(x.id) ? 4 : 0) + (rico(x.id) ? 2 : 0) + (x.g === 'prot' && !carne ? 3 : 0) + frequencia(x.id) * 2 + (peq.has(x.id) ? .5 : 0) - h.pode.indexOf(x) * .05;
     l = [c.map(x => [v(x), x]).sort((a, b) => b[0] - a[0])[0][1].id];
   }
   l.forEach(a => { E.sim[a] = d; if (A[a].al) E.uAl = d; }); E.q = E.q.filter(x => !l.includes(x.id)); E.uNovo = d; E.cal[d] = l;

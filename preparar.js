@@ -65,7 +65,7 @@ const criaPreparar = ({ semAc, min1, mai1, lig, esc, slug, de, mais, dif, hoje, 
     'bolonhesa-soja': { p: [{ n: 'Bolonhesa de soja', min: 35, bb: 1, c: { Cebola: 'picada', Cenoura: 'ralada' }, faz: 'Refoga a cebola e a cenoura, junta o tomate e deixa apurar 15 minutos. Tira o molho do bebé e junta a soja demolhada, mais 10 minutos.' }], dia: 'Coze o esparguete e aquece o molho.', m: 15 },
     'wrap-atum': { c: { Cenoura: 'ralada' }, dia: 'Mistura o atum com o iogurte, corta os outros legumes e aquece as tortilhas.', m: 15 },
     'massa-camarao': { p: [{ n: 'Molho de tomate e alho', min: 15, faz: 'Aloura o alho em azeite, junta o tomate e deixa apurar 10 minutos.' }], c: { 'Brócolos': 'em raminhos' }, dia: 'Coze a massa com os brócolos. Aquece o molho e coze nele o camarão.', m: 20 },
-    'arroz-tofu': { c: { Cebola: 'picada', Cenoura: 'ralada' }, dia: 'Doura o tofu com a cebola, junta o arroz e a cenoura e, no fim, as ervilhas.', m: 30 }
+    'arroz-tofu': { c: { Cebola: 'picada', Cenoura: 'ralada', Curgete: 'em cubos pequenos' }, dia: 'Doura o tofu com a cebola, junta o arroz e a cenoura e, no fim, a curgete.', m: 30 }
   };
   // Como se corta cada legume numa sopa ou num estufado
   const CORTE = { Cebola: 'picada', Cenoura: 'em cubos', 'Abóbora': 'em cubos', Batata: 'em cubos', 'Batata-doce': 'em cubos', Curgete: 'em cubos', 'Brócolos': 'em raminhos', 'Couve-flor': 'em raminhos', 'Couve lombarda': 'em tiras finas', 'Alho-francês': 'às rodelas', 'Feijão-verde': 'em pedaços', Pimento: 'em tiras', Nabo: 'em cubos', Cogumelos: 'laminados' };

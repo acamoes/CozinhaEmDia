@@ -281,9 +281,9 @@ const RECEITAS = [
   { id: 'massa-camarao', n: 'Massa com camarão e brócolos', t: 'peixe', min: 25, al: ['marisco', 'trigo'], bf: ['camarao', 'trigo', 'brocolos', 'tomate'], mix: ['marisco', 'trigo'], aviso: 'Pica muito fino o camarão do bebé e mistura-o na massa.',
     ing: [['Massa penne', 360, 'g', 'me'], ['Camarão', 500, 'g', 'pe'], ['Brócolos', 400, 'g', 'fl'], ['Tomate pelado', 400, 'g', 'me'], ['Alho', 0, '', 'de'], ['Azeite', 0, '', 'de']],
     passos: ['Coze a massa em água sem sal. Junta os brócolos nos últimos 6 minutos.', 'Aloura o alho em azeite, junta o tomate e deixa apurar 5 minutos. Junta o camarão descascado e coze-o 4 a 5 minutos, até ficar opaco por dentro.', 'Envolve a massa e os brócolos no molho. Tira a parte do bebé e tempera o resto.'] },
-  { id: 'arroz-tofu', n: 'Arroz de tofu e legumes', t: 'leg', min: 35, al: ['soja'], bf: ['tofu', 'arroz', 'cenoura', 'ervilhas', 'cebola'], mix: ['soja'],
-    ing: [['Tofu natural', 400, 'g', 'fr'], ['Arroz', 300, 'g', 'me'], ['Cenoura', 250, 'g', 'fl'], ['Ervilhas', 200, 'g', 'co'], ['Cebola', 1, 'un', 'fl'], ['Alho', 0, '', 'de'], ['Azeite', 0, '', 'de']],
-    passos: ['Refoga a cebola e o alho em azeite. Junta o tofu em cubos e deixa ganhar cor.', 'Junta a cenoura ralada, o arroz e o triplo do volume em água a ferver. Coze 10 minutos.', 'Junta as ervilhas e coze mais 6 minutos. Tira a parte do bebé e tempera o resto.'] },
+  { id: 'arroz-tofu', n: 'Arroz de tofu e legumes', t: 'leg', min: 35, al: ['soja'], bf: ['tofu', 'arroz', 'cenoura', 'curgete', 'cebola'], mix: ['soja'],
+    ing: [['Tofu natural', 400, 'g', 'fr'], ['Arroz', 300, 'g', 'me'], ['Cenoura', 250, 'g', 'fl'], ['Curgete', 300, 'g', 'fl'], ['Cebola', 1, 'un', 'fl'], ['Alho', 0, '', 'de'], ['Azeite', 0, '', 'de']],
+    passos: ['Refoga a cebola e o alho em azeite. Junta o tofu em cubos e deixa ganhar cor.', 'Junta a cenoura ralada, o arroz e o triplo do volume em água a ferver. Coze 10 minutos.', 'Junta a curgete em cubos pequenos e coze mais 8 minutos. Tira a parte do bebé e tempera o resto.'] },
   // Sopas: uma em todos os jantares. São feitas sem sal e tira-se a parte do bebé antes de temperar.
   { id: 'sopa-lentilhas-brocolos', n: 'Sopa de lentilhas e brócolos', t: 'sopa', min: 30, al: [], bf: ['lentilhas', 'brocolos', 'batata'],
     ing: [['Lentilhas vermelhas', 150, 'g', 'me'], ['Brócolos', 400, 'g', 'fl'], ['Batata', 400, 'g', 'fl'], ['Azeite', 0, '', 'de']],
