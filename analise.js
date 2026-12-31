@@ -9,14 +9,42 @@ const unicos = l => [...new Set(l)];
 
 /* ---------- ingredientes ---------- */
 // Singular simples, para "cebolas" e "cebola" serem o mesmo ingrediente
-const sing = s => semAc(s).split(/[\s-]+/).filter(p => p && !['de', 'do', 'da', 'dos', 'das', 'em', 'com', 'e'].includes(p)).map(p => p.replace(/oes$/, 'ao').replace(/aes$/, 'ao').replace(/ns$/, 'm').replace(/(r|z)es$/, '$1').replace(/s$/, '')).join(' ');
+const _sing = new Map();
+const sing = s => { let v = _sing.get(s); if (v === undefined) _sing.set(s, v = sing1(s)); return v; };
+const sing1 = s => semAc(s).split(/[\s-]+/).filter(p => p && !['de', 'do', 'da', 'dos', 'das', 'em', 'com', 'e'].includes(p)).map(p => p.replace(/oes$/, 'ao').replace(/aes$/, 'ao').replace(/ns$/, 'm').replace(/(r|z)es$/, '$1').replace(/s$/, '')).join(' ');
 // O mesmo ingrediente, ou um caso dele: "peito de frango" e "frango", mas não "leite" e "leite de coco"
-const OUTRO = [/^leite (?!meio|magro|gordo)/, /^batata (doce|palha|frita)/, /^feijao verde/, /^couve flor/, /^(massa|farinha|manteiga|pasta) /, /^cebolinh/];
+const OUTRO = [/^leite (?!meio|magro|gordo)/, /^alho (?:france|porro)/, /figado/, /^batata (doce|palha|frita)/, /^feijao verde/, /^couve flor/, /^(massa|farinha|manteiga|pasta) /, /^cebolinh/];
 function mesmo(a, b) {
   a = sing(a); b = sing(b); if (a === b) return true; if (!a || !b) return false;
-  const [g, p] = a.length > b.length ? [a, b] : [b, a]; if (OUTRO.some(r => r.test(g) && !r.test(p))) return false;
+  const [g, p] = a.length > b.length ? [a, b] : [b, a]; if (['azeite', 'oleo', 'sal', 'agua'].includes(p) || OUTRO.some(r => r.test(g) && !r.test(p))) return false;
   const pg = g.split(' '); return p.split(' ').every(x => pg.includes(x));
 }
+/* ---------- o que há em casa ---------- */
+// Fazem o mesmo papel num prato: quem tem esparguete também faz a massa com penne. A troca é sempre dita.
+const NAO_TROCA = /\b(figado|caldo|salsicha|hamburguer|pasta|creme)\b/;
+const TROCAS = [/^(?:massa(?: (?!folhada|quebrada|tomate|pimentao|alho)\w+)*|esparguete|macarrao|penne|tagliatelle|cotovelo|espiral)$/, /^feijao(?! verde)/, /^lentilha/, /^grao/, /^farinha(?: trigo)?(?: \w+)?$/, /^(?:couve (?!flor|bruxela)|repolho)/, /^(?:curgete|courgette|courgete|abobrinha)/, /^brocol/, /^alho (?:france|porro)/, /^pao(?! ralado)/, /^iogurte/, /^(?:queijo (?:ralado|flamengo|mozzarella|mozarela|parmesao|mistura)|mozzarella|mozarela|parmesao)/, /^(?:pasta|manteiga|creme) amendoim/, /^(?:atum|cavala)\b/, /\b(?:pescada|perca|maruca|solha|linguado)\b/, /\b(?:camarao|gamba)\b/, /\b(?:sardinha|carapau)\b/,
+  ...['frango', 'peru', 'salmao', 'bacalhau', 'dourada', 'borrego', 'coelho'].map(w => new RegExp(`^(?!.*${NAO_TROCA.source}).*\\b${w}\\b`))];
+const troca = (a, b, c) => { a = sing(a); b = sing(b); return TROCAS.some(r => r.test(a) && r.test(b)) || (c === 'pe' && b === 'peixe' && temPeixe.test(a)); };
+// O que se tem que serve para o ingrediente n: [nome, é uma troca?], ou nada
+const tem = (n, tenho, c) => { const x = tenho.find(t => sing(t) === sing(n)) || tenho.find(t => mesmo(t, n)); if (x) return [x, false]; const y = tenho.find(t => troca(n, t, c)); return y ? [y, true] : null; };
+// Contam sempre: azeite, alho, cebola, sal e especiarias. Ervas, limão e alface não impedem de fazer o prato, a não ser que lhe deem o nome.
+const BASE = /^(?:agua|azeite|oleo|vinagre|sal|pimenta|cebola|alho)\b(?! (?:france|porro))/, DISPENSAVEL = /^(?:salsa|coentro|hortela|manjericao|cebolinho|limao|alface)\b/;
+let _lista = null; const naLista = n => (_lista ??= new Set(DISPENSA.flatMap(x => x[2]).map(sing))).has(sing(n));
+const sempre = ([n, , , c]) => BASE.test(sing(n)) || (c === 'de' && !naLista(n));
+// Quanto de uma receita se faz com o que se tem: o que falta, o que se troca e o que se dispensa. peso = quanto pesa o que falta; chave = falta a carne, o peixe ou o que dá nome ao prato
+function cobre(r, tenho) {
+  const o = { falta: [], sem: [], trocas: [], tens: 0, peso: 0, chave: false }, nome = sing(r.n).split(' ');
+  r.ing.filter(i => !sempre(i)).forEach(([n, , , c]) => {
+    const x = tem(n, tenho, c), noNome = sing(n).split(' ').some(p => p.length > 3 && nome.includes(p)); if (x) { o.tens++; if (x[1]) o.trocas.push([n, x[0]]); return; }
+    if (DISPENSAVEL.test(sing(n)) && !noNome) return o.sem.push(n); const forte = ['ta', 'pe'].includes(c);
+    o.falta.push(n); o.peso += forte ? 2 : noNome ? 1.5 : 1; if (forte || noNome) o.chave = true;
+  });
+  // Dá para fazer se faltarem no máximo dois ingredientes e a maior parte já estiver em casa
+  o.da = o.tens > 0 && o.falta.length <= 2 && o.tens >= o.falta.length; return o;
+}
+// Uma frase como "2 frangos, arroz e cenoura" passa a ingredientes
+const separa = t => unicos(String(t).split(/[,;\n]+|\s+e\s+/).map(l => leIngrediente(l)?.[0]).filter(Boolean));
+
 // Quantidades de colher, chávena e afins servem para cozinhar, não para a lista de compras
 const MEDIDAS = ['c. sopa', 'c. sobremesa', 'c. chá', 'c. café', 'chávenas', 'dentes', 'pitadas', 'fios', 'folhas', 'fatias', 'pacotes'];
 const UNIDADES = [
@@ -238,5 +266,5 @@ function pedido({ tenho, ref, tempo, adultos, criancas, meses, alergias, provou,
   ];
   return l.join('\n');
 }
-return { semAc, sing, mesmo, MEDIDAS, leIngrediente, linhaIng, leReceita, leVarias, verifica, resultado, pedido, formaDe, seccao };
+return { semAc, sing, mesmo, tem, cobre, sempre, separa, MEDIDAS, leIngrediente, linhaIng, leReceita, leVarias, verifica, resultado, pedido, formaDe, seccao };
 })();

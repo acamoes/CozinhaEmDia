@@ -325,13 +325,13 @@ const RECEITAS = [
 
 // Ingredientes para escolher em "Cozinhar com o que tenho": [grupo, secção da lista de compras, nomes iguais aos das receitas sempre que existem]
 const DISPENSA = [
-  ['Legumes', 'fl', ['Abóbora', 'Alface', 'Alho-francês', 'Batata', 'Batata-doce', 'Beringela', 'Beterraba', 'Brócolos', 'Cenoura', 'Cogumelos', 'Couve lombarda', 'Couve-flor', 'Curgete', 'Espinafres', 'Feijão-verde', 'Nabo', 'Pepino', 'Pimento', 'Tomate']],
+  ['Legumes', 'fl', ['Abóbora', 'Alface', 'Alho-francês', 'Batata', 'Batata-doce', 'Beringela', 'Beterraba', 'Brócolos', 'Cenoura', 'Cogumelos', 'Couve cortada para caldo verde', 'Couve lombarda', 'Couve-flor', 'Curgete', 'Espinafres', 'Feijão-verde', 'Nabo', 'Pepino', 'Pimento', 'Tomate', 'Coentros', 'Salsa']],
   ['Fruta', 'fl', ['Abacate', 'Banana', 'Kiwi', 'Laranja', 'Limão', 'Maçã', 'Manga', 'Morangos', 'Pera', 'Pêssego']],
-  ['Carne', 'ta', ['Frango inteiro', 'Peito ou perna de frango', 'Bifes de frango', 'Peito de peru em cubos', 'Carne picada de vaca', 'Vaca para estufar', 'Lombinho de porco', 'Borrego para estufar', 'Coelho', 'Fígado de vitela ou frango']],
+  ['Carne', 'ta', ['Frango inteiro', 'Peito ou perna de frango', 'Bifes de frango', 'Peito de peru em cubos', 'Carne picada de vaca', 'Vaca para estufar', 'Bifes de vaca', 'Lombinho de porco', 'Bochechas de porco', 'Chouriço', 'Borrego para estufar', 'Coelho', 'Fígado de vitela ou frango']],
   ['Peixe e marisco', 'pe', ['Pescada em postas', 'Filetes de pescada', 'Lombos de salmão', 'Bacalhau demolhado', 'Douradas', 'Sardinha ou carapau', 'Camarão', 'Lulas']],
   ['Ovos, leite e queijo', 'fr', ['Ovos', 'Leite', 'Iogurte natural', 'Queijo fresco', 'Queijo ralado', 'Natas', 'Manteiga', 'Tofu natural']],
   ['Leguminosas', 'me', ['Lentilhas', 'Lentilhas vermelhas', 'Grão cozido', 'Feijão encarnado cozido', 'Feijão preto cozido', 'Feijão branco cozido']],
   ['Congelados', 'co', ['Ervilhas', 'Legumes congelados', 'Favas']],
-  ['Arroz, massa e pão', 'me', ['Arroz', 'Esparguete', 'Massa espirais', 'Massa cotovelos', 'Cuscuz', 'Quinoa', 'Flocos de aveia', 'Farinha de trigo integral', 'Pão de mistura', 'Pão ralado']],
-  ['Mercearia', 'me', ['Tomate pelado', 'Atum em azeite', 'Leite de coco', 'Milho', 'Pasta de amendoim 100%', 'Amêndoa moída', 'Tahini 100% sésamo']]
+  ['Arroz, massa e pão', 'me', ['Arroz', 'Esparguete', 'Massa penne', 'Massa espirais', 'Massa cotovelos', 'Placas de lasanha', 'Tortilhas de trigo', 'Cuscuz', 'Quinoa', 'Flocos de aveia', 'Farinha de trigo integral', 'Pão de mistura', 'Pão ralado']],
+  ['Mercearia', 'me', ['Tomate pelado', 'Atum em azeite', 'Leite de coco', 'Milho', 'Batata palha', 'Soja texturizada', 'Pasta de amendoim 100%', 'Amêndoa moída', 'Tahini 100% sésamo']]
 ];

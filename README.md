@@ -15,7 +15,8 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 - Lista dos ingredientes que o bebé já provou, com a data e como correu. Cresce com cada registo.
 - Receitas próprias, escritas à mão ou coladas em texto. A app procura sal, açúcar, mel, processados, alergénios e risco de engasgamento, e só as usa para o bebé depois de confirmadas.
 - Notas de 1 a 5 estrelas por pessoa, que mudam as sugestões da semana.
-- "Cozinhar com o que tenho": escolhe ingredientes, copia o pedido para o ChatGPT e cola a resposta na app.
+- "O que tenho em casa" (em Receitas, "Cozinhar com o que tenho"): escolhe ou escreve os ingredientes e a app propõe logo a semana só com pratos que dão com eles, diz o que falta em cada um e guarda-os no calendário. Esses ingredientes já vêm marcados na lista de compras.
+- Para ideias novas com os mesmos ingredientes, a app escreve um pedido para o ChatGPT e lê a resposta.
 - Lista de compras em dois passos: em casa marca-se o que já há, nas compras só aparece o que falta, com quantidades e por secção.
 - Tema claro ou escuro: segue o aparelho até tocares no botão do sol ou da lua, no cabeçalho.
 
