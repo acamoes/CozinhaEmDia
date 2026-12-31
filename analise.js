@@ -131,7 +131,7 @@ function adivinha(r, base) {
   }
   if (/\b(omelete|tortilha|ovos)\b/.test(n)) return 'ovo'; if (/\b(lentilhas?|feijao|feijoes|grao|ervilhas|tofu|favas)\b(?! verde)/.test(i)) return 'leg'; if (/\bovos\b/.test(i)) return 'ovo'; return base;
 }
-const formaDe = r => { const n = semAc(r.n); return /papa|porridge|overnight/.test(n) ? 'papa' : /panqueca|crepe|waffle/.test(n) ? 'panqueca' : /torrada|tosta|pao/.test(n) ? 'torrada' : /ovo|omelete/.test(n) ? 'ovos' : /iogurte/.test(n) ? 'iogurte' : 'papa'; };
+const formaDe = r => { const n = semAc(r.n); return /papa|porridge|overnight/.test(n) ? 'papa' : /panqueca|crepe|waffle/.test(n) ? 'panqueca' : /queque|muffin/.test(n) ? 'queque' : /torrada|tosta|pao/.test(n) ? 'torrada' : /ovo|omelete/.test(n) ? 'ovos' : /iogurte/.test(n) ? 'iogurte' : 'papa'; };
 // Lê o texto de uma receita. As quantidades passam para 4 doses de adulto, como nas receitas da app.
 function leReceita(txt) {
   const L = String(txt).slice(0, 20000).split(/\r?\n/).map(limpaL).filter(l => l && !/^[-=_*~\s]+$/.test(l));

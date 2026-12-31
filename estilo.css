@@ -93,7 +93,7 @@ main{padding-block:28px 96px}
 }
 /* receitas: faixa presa ao fundo do ecrã até chegar ao seu lugar, ou todas abertas */
 .recs{margin-top:16px;background:var(--painel)}.recs>.rcab>h2{margin:0;font-size:22px}
-.rcab{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}.rcab .campo{flex:0 1 150px;min-height:44px}.rcab .chips{flex:1 1 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}.rcab .chip{flex:none;padding-inline:12px}.rcab #todas{flex:none}
+.rcab{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}.rcab .campo{flex:0 1 140px;min-height:44px}.rcab .chips{flex:1 1 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px}.rcab .chip{flex:none;padding-inline:10px}.rcab #todas{flex:none}
 .fita{position:sticky;bottom:0;z-index:3;border-top:1.5px solid var(--linha);padding:10px 0;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .fitaw{position:relative}.aberta .seta{display:none}
 .fita .cartoes{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:52px}.cartoes::-webkit-scrollbar,.rcab .chips::-webkit-scrollbar{display:none}
@@ -229,6 +229,7 @@ textarea.campo{min-height:110px}
 .cr>b{font:700 18px/1.22 Gabarito,sans-serif;overflow-wrap:anywhere;text-wrap:pretty}.cr>.mau,.pver{font-size:14px;line-height:1.35}
 .pver{border-radius:99px;padding:2px 10px;font-weight:600;color:var(--cen);box-shadow:inset 0 0 0 1.5px currentColor}
 .crp{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;width:100%;margin-top:auto;font-size:14.5px;color:var(--suave)}.crp>span:first-child:not(.med){display:flex;align-items:center;gap:5px}.crp svg{width:17px;height:17px}.cr.c-peq svg{stroke:currentColor!important}.crp .med{margin-left:auto}
+.caf svg,.taf svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.caf{display:inline-flex;align-items:center;gap:6px}.taf{display:inline-flex;align-items:center;gap:5px}
 .vazioR{margin-top:24px}
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .cartao{border:0;border-top:1.5px solid var(--linha);background:none;text-align:left;padding:14px 4px;cursor:pointer;display:block;width:100%}
