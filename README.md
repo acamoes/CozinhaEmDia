@@ -19,7 +19,7 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 
 ## Usar
 
-São cinco ficheiros e a pasta `img` com o logótipo, sem compilação: `index.html`, `estilo.css`, `dados.js` (alimentos, regras e receitas), `analise.js` (ler receitas, verificá-las e escrever o pedido) e `app.js`. Abre `index.html` num navegador ou serve a pasta com o GitHub Pages.
+São seis ficheiros e a pasta `img` com o logótipo, sem compilação: `index.html`, `estilo.css`, `dados.js` (alimentos, regras e receitas), `analise.js` (ler receitas, verificá-las e escrever o pedido), `desenhos.js` (os bonecos dos alimentos e o prato do bebé) e `app.js`. Abre `index.html` num navegador ou serve a pasta com o GitHub Pages.
 
 Fora do claude.ai, os dados ficam guardados só no navegador de cada aparelho. Em Família, "Copiar os dados" e "Colar dados de outro aparelho" passam-nos de um para outro. Para pôr só as datas do bebé, abre a app uma vez com `#inicio=aaaa-mm-dd` no fim do endereço (e `&nasc=aaaa-mm-dd`, se quiseres): preenche o que falta e nunca muda datas já postas.
 
