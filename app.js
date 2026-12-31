@@ -154,6 +154,8 @@ function custoB(x, ok, pode) {
   const sei = x.bf.reduce((n, a) => n + (ok(a) ? 1 : a === 'ovo' && ok('gema') ? .4 : 0), 0), nv = x.bf.some(a => !ok(a) && pode(a)) ? 1 : 0;
   return (1 - (sei + nv) / x.bf.length) * 1.8 + Math.min(3, foraP(x)) * .3;
 }
+// Ingredientes a usar pouco: as receitas ficam na lista, mas as sugestões só trazem uma de duas em duas semanas, no máximo
+const POUCO = /\bervilhas?\b/, usaPouco = x => !!x && (POUCO.test(semAc(x.n)) || x.ing.some(i => POUCO.test(semAc(i[0]))));
 // Preenche os espaços vazios de uma semana. fx = sugestões que já não mudam; cheia = false põe só as sopas que faltam.
 // Vai dia a dia, com o que o bebé já provou nesse dia, para a refeição da família lhe servir o mais inteira possível.
 // casa = função que diz quanto falta em casa para uma receita (null = não dá para fazer): só entram pratos que se façam com o que há.
@@ -161,6 +163,7 @@ function sugere(s, sem, fx = {}, cheia = true, casa = null) {
   const r = rnd(dif('2024-01-01', s) * 31 + sem * 977), out = {}, ha = (d, m) => S.plan[d + '_' + m] || fx[d + '_' + m] || out[d + '_' + m] || null, la = (d, m) => seg(d) === s ? ha(d, m) : plano1(d, m);
   const todos = planoSem(s).map(x => ({ ...x, p: ha(x.d, x.m) })).filter(x => x.p || x.d >= hoje()), slots = todos.filter(x => x.m !== 'peq'), usados = new Set(slots.filter(x => x.p).map(x => x.p.r));
   const antes = new Set(planeado(mais(s, -7)).filter(x => x.p).map(x => x.p.r)), E = estadoB(s);
+  const poucoA = [...antes].some(i => usaPouco(receita(i))), pouco = x => !usaPouco(x) ? 0 : poucoA || diasSem(s).some(d => ['almoco', 'jantar', 'sopa'].some(m => usaPouco(receita(ha(d, m)?.r)))) ? 5 : casa ? 0 : .8;
   const base = ['leg', 'peixe', 'aves', 'ovo', 'peixe', 'carne', 'aves', 'peixe', 'leg', 'ovo', 'leg', 'peixe', 'carne', 'aves'];
   const conta = {}; slots.filter(x => x.p).forEach(x => { const t = receita(x.p.r)?.t; if (t) conta[t] = (conta[t] || 0) + 1; });
   const falta = base.filter(t => !(conta[t] > 0 && conta[t]--)).slice(0, slots.filter(x => !x.p).length);
@@ -185,7 +188,7 @@ function sugere(s, sem, fx = {}, cheia = true, casa = null) {
       // Se o bebé come desta refeição, o tipo de prato pode trocar de dia dentro da semana para lhe servir melhor
       let ts = tipos.filter(t => t !== ant && boas.some(x => x.t === t && serve(x))); if (!bb) ts = ts.slice(0, 1); if (!ts.length) ts = tipos.slice(0, 1);
       let c = casa ? [] : boas.filter(x => ts.includes(x.t) && serve(x)); if (!c.length) c = boas.filter(serve); if (!c.length && !casa) c = boas; if (!c.length) return;
-      c = c.map(x => [r() + pesoNota(x) + (casa ? emC(x) + (falta.includes(x.t) ? 0 : 1.2) + (x.t === ant ? .7 : 0) : 0) + (antes.has(x.id) ? 1 : 0) - (fds && x.min > 45 ? .4 : 0) + (bb ? custoB(x, ok, pode) + Math.max(0, ts.indexOf(x.t)) * .06 + (m === 'almoco' ? ['fe', 'vc', 'en'].filter(g => !doPrato(x, ok).some(a => TEM[g].includes(a))).length * .5 : 0) : 0), x]).sort((a, b) => a[0] - b[0]);
+      c = c.map(x => [r() + pesoNota(x) + pouco(x) + (casa ? emC(x) + (falta.includes(x.t) ? 0 : 1.2) + (x.t === ant ? .7 : 0) : 0) + (antes.has(x.id) ? 1 : 0) - (fds && x.min > 45 ? .4 : 0) + (bb ? custoB(x, ok, pode) + Math.max(0, ts.indexOf(x.t)) * .06 + (m === 'almoco' ? ['fe', 'vc', 'en'].filter(g => !doPrato(x, ok).some(a => TEM[g].includes(a))).length * .5 : 0) : 0), x]).sort((a, b) => a[0] - b[0]);
       const e = c[0][1], i = falta.indexOf(e.t); if (i >= 0 || !casa) falta.splice(Math.max(0, i), 1); usados.add(e.id); ant = e.t; out[d + '_' + m] = { d, m, r: e.id };
     });
     // Sopa: cada panela dá para dois jantares seguidos. Para o bebé conta ter ferro, vitamina C e energia, e ele já conhecer o que leva.
@@ -193,7 +196,7 @@ function sugere(s, sem, fx = {}, cheia = true, casa = null) {
     if (d >= hoje() && pedeSopa(j) && !ha(d, 'sopa') && sopas.length) {
       const ont = la(mais(d, -1), 'sopa')?.r, ante = la(mais(d, -2), 'sopa')?.r, rj = receita(j.r), bb = comeB(d, 'jantar'), pr = rj ? doPrato(rj, ok) : [], nvP = !!rj?.bf.some(pode);
       const e = sopas.map(x => {
-        let n = r() * .7 + pesoNota(x) + emC(x) + (x.id === ont ? (ont === ante ? 3 : -2.5) : (panelas[x.id] || 0) * 1.3 + (antes.has(x.id) ? .35 : 0)) + (rj ? x.bf.filter(a => ['lgm', 'prot'].includes(A[a].g) && rj.bf.includes(a)).length * .35 : 0);
+        let n = r() * .7 + pesoNota(x) + emC(x) + (x.id === ont ? (ont === ante ? 3 : -2.5) : pouco(x) + (panelas[x.id] || 0) * 1.3 + (antes.has(x.id) ? .35 : 0)) + (rj ? x.bf.filter(a => ['lgm', 'prot'].includes(A[a].g) && rj.bf.includes(a)).length * .35 : 0);
         if (bb) {
           const nao = x.bf.filter(a => !ok(a)), nv = nao.filter(pode), l = [...pr, ...doPrato(x, ok), ...nv.slice(0, 1)], tem = g => l.some(a => g.includes(a));
           n += foraP(x) * .3 + (x.bf.length ? 0 : 2) + (nv.length ? (nvP ? .5 : -.3) + (nv.length - 1) : 0) + (nao.length - nv.length) * 1.5 + (tem(TEM.fe) ? 0 : 2) + (tem(VC) ? 0 : 1.2) + (tem(TEM.en) ? 0 : 2);
@@ -300,7 +303,7 @@ function monta(x, ok, n, extra = [], semOvo = false) {
   const tira = r => r ? doPrato(r, ok).filter(a => !(semOvo && OVO.includes(a))) : [], sem = (r, c) => (r?.bf || []).filter(a => !c.includes(a) && !(a === 'ovo' && c.includes('gema')));
   const sopa = tira(x.s), main = tira(x.r), dele = [...new Set([...sopa, ...main])], l = [...dele], poe = a => a && !l.includes(a) && l.push(a), falta = g => !l.some(a => TEM[g].includes(a)), escolhe = c => { c = c.filter(a => ok(a) && !l.includes(a)); return c[n % c.length]; };
   extra.forEach(poe);
-  if (falta('fe')) poe(escolhe(['lentilhas', 'ervilhas', 'feijao', 'grao']) || escolhe(['borrego', 'vaca', 'gema']));
+  if (falta('fe')) poe(escolhe(['lentilhas', 'feijao', 'grao']) || escolhe(['ervilhas']) || escolhe(['borrego', 'vaca', 'gema']));
   if (falta('vc') || (!dele.length && !l.some(a => VC.includes(a)))) poe(escolhe(['brocolos', 'couve', 'couve-flor', 'abobora']));
   if (falta('en')) poe(escolhe(['batata', 'batata-doce', 'arroz', 'trigo']));
   return { ...x, sopa, main, junta: l.filter(a => !dele.includes(a)), l, semS: sem(x.s, sopa), semP: sem(x.r, main), mix: falta1(x.r, ok) };
