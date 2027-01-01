@@ -17,7 +17,7 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 - Lista dos ingredientes que o bebé já provou, com a data e como correu. Cresce com cada registo.
 - Receitas próprias, escritas à mão ou coladas em texto. A app procura sal, açúcar, mel, processados, alergénios e risco de engasgamento, e só as usa para o bebé depois de confirmadas.
 - Receitas para a airfryer, com filtro próprio em Receitas e no calendário. As de forno que também dão na airfryer dizem a temperatura e o tempo.
-- Treze receitas partem de ideias dos blogues [Na Cadeira da Papa](https://www.nacadeiradapapa.com/) e [As Minhas Receitas](https://paracozinhar.blogspot.com/), escritas de novo e adaptadas ao bebé. Cada uma tem a ligação à página original.
+- Algumas receitas partem de ideias dos blogues [Na Cadeira da Papa](https://www.nacadeiradapapa.com/), [As Minhas Receitas](https://paracozinhar.blogspot.com/) e [Criar Comer Crescer](https://criarcomercrescer.com/), escritas de novo e adaptadas ao bebé. Cada uma tem a ligação à página original.
 - Notas de 1 a 5 estrelas por pessoa, que mudam as sugestões da semana.
 - "O que tenho em casa" (em Receitas, "Cozinhar com o que tenho"): escolhe ou escreve os ingredientes e a app propõe logo a semana só com pratos que dão com eles, diz o que falta em cada um e guarda-os no calendário. Esses ingredientes já vêm marcados na lista de compras.
 - Para ideias novas com os mesmos ingredientes, a app escreve um pedido para o ChatGPT e lê a resposta.
