@@ -518,3 +518,9 @@ dialog::backdrop{background:#180a2899}
 .fa-d+.fa-d{padding-top:24px}
 /* Como é que o bebé come um prato, na lista de escolher e nas trocas */
 .cartao small.bbs,.esc1 small.bbs{display:block;font-weight:700;color:var(--cen)}
+/* Fazer a dobrar: a seguir ao nome, para quantos dias se faz ou que é só aquecer */
+.cel small.dob{display:inline-block;white-space:nowrap;color:var(--acao);font-size:.88em;font-weight:600;line-height:1.2}.dob svg{width:1.15em;height:1.15em;margin-right:.25em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.mes .dob{display:none!important}.cel.vazia .dob{display:none}
+.lst .cel .dob{display:block;margin-top:2px;font-size:13.5px}
+.ou2{display:grid;gap:3px;justify-items:start}.ou2 small{font-size:14px;color:var(--suave)}.adi .acoes{margin-top:5px}
+.dobS{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;border-top:1px solid var(--linha);padding-top:14px}.dobS>span{flex:1 1 230px}.dobS b{display:block;font-weight:600}.dobS small{display:block;font-size:14.5px;color:var(--suave);line-height:1.4}.dobS .modo{margin:0}

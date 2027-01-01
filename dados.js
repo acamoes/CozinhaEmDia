@@ -429,6 +429,34 @@ const RECEITAS = [
 // Receitas que saíram da app. O nome fica para os dias passados; num dia por vir em que uma estivesse guardada, a app sugere outra
 const TIRADAS = { 'pa-papa-kiwi': 'Papas de aveia com kiwi e amêndoa', 'massa-atum': 'Massa com atum e tomate', 'arroz-lentilhas': 'Arroz de lentilhas com iogurte', 'creme-ervilhas': 'Creme de ervilhas', 'caldo-verde': 'Caldo verde' };
 
+// Pratos que se aguentam bem de um dia para o outro: cozinha-se a dobrar e no dia seguinte só se aquece. g = como se guarda, no dia em que se cozinha; t = como se aquece no dia seguinte, e m = em quantos minutos.
+// Uma receita nova que renda para dois dias só precisa de uma linha aqui. Em cada receita, a família pode dizer o contrário (familia.dobro).
+// É sempre só para o dia seguinte: o arroz cozido guarda-se 24 horas no máximo (governo britânico). Peixe, grelhados e panados ficam de fora, porque perdem muito ao aquecer.
+const ARROZ2 = { g: 'Arrefece o arroz em menos de 1 hora e guarda-o logo no frigorífico.', t: 'Aquece tudo até fumegar, com um pouco de água no arroz.', m: 10 }, MASSA2 = { g: 'Guarda o esparguete já envolvido no molho.', t: 'Junta um pouco de água ao aquecer.', m: 10 };
+const FORNO2 = { g: 'Faz dois tabuleiros e leva os dois ao forno.', t: 'O segundo tabuleiro volta ao forno a 180 °C, tapado, até ferver no meio.', m: 25 }, SALADA2 = ' A salada faz-se na hora.';
+const DOBRO = {
+  'estufado-lentilhas': { t: 'Aquece em lume brando com um pouco de água, porque as lentilhas engrossam.', m: 10 },
+  'empadao-lentilhas': FORNO2,
+  'massa-feijao': { t: 'Junta um copo de água ao aquecer, porque a massa bebe o caldo.', m: 10 },
+  'bolonhesa-lentilhas': MASSA2, 'bolonhesa-soja': MASSA2, bolonhesa: MASSA2,
+  'feijoada-legumes': ARROZ2, 'caril-grao': ARROZ2, 'peru-abobora': ARROZ2,
+  strogonoff: { g: ARROZ2.g, t: 'Aquece a carne em lume brando, a mexer, para as natas não talharem, e o arroz com um pouco de água.', m: 10 },
+  almondegas: { g: 'Guarda as almôndegas e o esparguete no molho.', t: MASSA2.t + SALADA2, m: 10 },
+  jardineira: { t: 'Aquece em lume brando com um pouco de água.', m: 10 },
+  empadao: { ...FORNO2, t: FORNO2.t + SALADA2 },
+  tortilha: { t: 'A vossa também é boa fria. A do bebé aquece-se.' + SALADA2, m: 5 },
+  'bochechas-porco': { t: 'Aquece as bochechas no molho, em lume brando, e o puré com um pouco de leite.', m: 10 },
+  lasanha: { ...FORNO2, t: FORNO2.t + SALADA2 },
+  'lasanha-lentilhas': { ...FORNO2, t: FORNO2.t + SALADA2 },
+  'feijoada-peru': ARROZ2, 'caril-lentilhas': ARROZ2,
+  'empadao-borrego': FORNO2, 'moussaka-grao': FORNO2,
+  'almondegas-peru': { g: 'Guarda as almôndegas e a batata em caixas separadas.', t: 'Aquece as almôndegas tapadas, com um pouco de água, para não secarem.', m: 10 },
+  'coelho-tacho': { t: 'Aquece em lume brando com um pouco de água.', m: 10 },
+  'lentilhas-ovo': { g: 'Guarda metade das lentilhas antes de abrires os ovos. ' + ARROZ2.g, t: 'Aquece as lentilhas com um pouco de água e abre nelas os ovos, 8 minutos.', m: 15 }
+};
+// Nas receitas da família vê-se pelo nome
+const RE_DOBRO = /estufad|guisad|feijoada|bolonhesa|caril|chili|jardineira|ragu|ensopad|goulash|strogonof|empadao|lasanha|almondega/;
+
 // Ingredientes para escolher em "Cozinhar com o que tenho": [grupo, secção da lista de compras, nomes iguais aos das receitas sempre que existem]
 const DISPENSA = [
   ['Legumes', 'fl', ['Abóbora', 'Agrião', 'Alface', 'Alho-francês', 'Batata', 'Batata-doce', 'Beringela', 'Beterraba', 'Brócolos', 'Cenoura', 'Cogumelos', 'Couve cortada para caldo verde', 'Couve lombarda', 'Couve-flor', 'Curgete', 'Espinafres', 'Feijão-verde', 'Nabo', 'Pepino', 'Pimento', 'Tomate', 'Coentros', 'Salsa']],
