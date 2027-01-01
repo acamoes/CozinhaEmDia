@@ -509,7 +509,7 @@ function pequenoB(d, e) {
   Object.entries(LISTA).forEach(([g, x]) => { if (l.some(a => (g === 'vc' ? VC : TEM[g]).includes(a))) return; const c = x.filter(sabe); if (c.length) l.push(c[n % c.length]); });
   if (grupos(l).length < 4) return null;  // só há pequeno-almoço quando dá para ter os quatro grupos
   const f = r?.forma, tem = a => s.includes(a), sem = (...x) => l.filter(a => !x.includes(a));
-  const [nome, resto] = ['panqueca', 'queque'].includes(f) && tem('ovo') && (tem('aveia') || tem('trigo')) ? [f + ' em tiras moles, de ' + lig(s.map(nP)), sem(...s)]
+  const [nome, resto] = ['panqueca', 'queque'].includes(f) && (tem('ovo') || !r.bf.includes('ovo')) && (tem('aveia') || tem('trigo')) ? [(/waffle/.test(semAc(r.n)) ? 'waffle' : f) + ' em tiras moles, de ' + lig(s.map(nP)), sem(...s)]
     : f === 'iogurte' && tem('iogurte') ? ['iogurte natural', sem('iogurte')]
     : f === 'ovos' && tem('ovo') ? ['ovo mexido bem cozinhado', sem('ovo')]
     : f === 'torrada' && tem('trigo') ? ['tiras finas de pão torrado sem sal', sem('trigo')]
