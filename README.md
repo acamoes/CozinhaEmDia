@@ -6,6 +6,7 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 
 - Calendário de segunda a domingo: arrasta receitas para os dias, com o rato ou com o dedo.
 - As sugestões aparecem a tracejado e só ficam guardadas quando as aceitas. Largar uma receita guarda só essa.
+- No telemóvel, a semana é uma lista com os nomes dos pratos, um cartão por dia, a abrir no dia de hoje. Os sete botões do topo saltam para cada dia.
 - As receitas podem minimizar-se para uma barra fina, para o calendário ficar maior.
 - Etiquetas por tipo de prato: carne a laranja, peixe a azul, aves a amarelo, vegetariano a verde e sopa a roxo.
 - Todos os jantares têm sopa, além do prato. Cada panela sugerida dá para dois jantares seguidos e entra na lista de compras.
