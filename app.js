@@ -125,7 +125,7 @@ const RE_AF = /\bair ?fryer\b|\bfritadeira (?:de|a) ar\b/, temAF = r => !!r.af |
 // Com o filtro Airfryer, primeiro as que são mesmo feitas nela
 const antesAF = (a, b, t) => t === 'af' ? (typeof a.af === 'string') - (typeof b.af === 'string') : 0;
 // O texto em que se procura, e o filtro por tipo de prato (af = airfryer)
-const txtR = r => semAc(r.n + ' ' + r.ing.map(i => i[0]).join(' ')) + (temAF(r) ? ' airfryer air fryer' : ''), doTipo = (r, t) => !t || (t === 'af' ? temAF(r) : cat(r) === t || secR(r) === t);
+const txtR = r => semAc(r.n + ' ' + r.ing.map(i => i[0]).join(' ')) + (temAF(r) ? ' airfryer air fryer' : '') + (r.ideia ? ' ' + semAc(r.ideia[0]) : ''), doTipo = (r, t) => !t || (t === 'af' ? temAF(r) : cat(r) === t || secR(r) === t);
 const porVer = () => receitas().filter(r => r.minha && !r.bb);
 
 /* ---------- notas ---------- */
@@ -885,6 +885,7 @@ const folha = {
     ${r.ing.length ? `<h3>Ingredientes para a família</h3><ul class="ings">${r.ing.map(([n, q, u]) => `<li>${esc(n)}${q ? ', ' + esc(qt(arred(q * k, u), u)) : ''}</li>`).join('')}</ul>` : ''}${r.passos.length ? `<h3>Preparação</h3><ol>${r.passos.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}
     ${temAF(r) ? `<div class="adi"><b>${r.af === true || r.minha ? 'Na airfryer' : 'Também dá na airfryer'}</b>${typeof r.af === 'string' ? `<p>${esc(r.af)}</p>` : ''}<p>${esc(DICA_AF)}</p></div>` : ''}
     ${Preparar.naReceita(r)}
+    ${r.ideia ? `<p class="ideia">Ideia do blogue <a href="${esc(r.ideia[1])}">${esc(r.ideia[0])}</a>, adaptada à família e ao bebé.</p>` : ''}
     ${estrelas(id)}
     ${r.minha ? `<div class="acoes"><button class="b" data-a="edita" data-id="${esc(id)}">Editar</button><button class="b m" data-a="apagareceita" data-id="${esc(id)}">Apagar</button></div>` : ''}`]; },
   alim: ({ id, d }) => { const a = A[id], B = bebe(), dia = d && d <= hoje() ? d : hoje(), h = B.ps.filter(t => t.a === id), m = mesesEm(hoje()) ?? 6;
