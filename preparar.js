@@ -1,6 +1,6 @@
 // Adiantar trabalho num dia para as refeições dos 7 dias a seguir: o que se corta, o que se cozinha já, o que se congela e o que fica para o próprio dia.
 // O app.js chama isto uma vez, com as funções dele de que aqui se precisa.
-const criaPreparar = ({ semAc, min1, mai1, lig, esc, slug, de, mais, dif, hoje, seg, curta, DIAS, nomeA, curtoA, nPr, S, V, grava, fam, gravaFam, doses, toast, desenha, refeicoes, prato, plano1, nomeP, nomeD, cat, eSopa, NR, temSug, soSopas, guardaSug, guardaDias, ementa, semData, arred, qt, datas }) => {
+const criaPreparar = ({ semAc, min1, mai1, lig, esc, slug, de, mais, dif, hoje, seg, curta, DIAS, nomeA, curtoA, nPr, S, V, grava, fam, gravaFam, doses, toast, desenha, refeicoes, prato, plano1, nomeP, nomeD, cat, eSopa, NR, temSug, soSopas, guardaSug, guardaDias, ementa, semData, aParte, arred, qt, datas }) => {
   /* ---------- regras de conservação ----------
      Família: comida feita fica no frigorífico até 3 dias (CUF e USDA aceitam 3 a 4); depois disso, congela-se no próprio dia da preparação.
      Bebé: a parte dele vai logo para o congelador (AESAN: legumes cozinhados no frigorífico só se forem comidos no mesmo dia; NHS: 2 dias no máximo, e 24 horas depois de descongelar).
@@ -32,6 +32,11 @@ const criaPreparar = ({ semAc, min1, mai1, lig, esc, slug, de, mais, dif, hoje, 
   const ADIANTA = {
     'pa-panq-banana': PANQ, 'pa-panq-abobora': PANQ, 'pa-panq-batata': PANQ,
     'pa-torr-abacate': { p: [OVOS], dia: 'Torra o pão, esmaga o abacate e junta os ovos.', m: 5 },
+    'estufado-lentilhas': { p: [{ n: 'Estufado de lentilhas, ainda sem brócolos', min: 35, bb: 1, c: { Batata: 'em cubos' }, faz: 'Coze as lentilhas com alho e louro em água sem sal, 15 minutos. Junta a batata, mais 12 minutos.' }], c: { 'Brócolos': 'em raminhos' }, dia: 'Aquece o estufado com os brócolos por cima, 10 minutos, e tempera.', m: 15 },
+    'empadao-lentilhas': { p: [{ n: 'Empadão de lentilhas, pronto a ir ao forno', min: 45, bb: 1, c: { Batata: 'em cubos', Cebola: 'picada', Cenoura: 'ralada' }, faz: 'Faz o puré com azeite. Refoga a cebola e a cenoura, junta as lentilhas e a água e coze 15 minutos. Monta em camadas.' }], dia: 'Leva ao forno a 200 °C, 25 minutos, até aquecer bem no meio.', m: 30 },
+    'massa-feijao': { c: { Cenoura: 'em cubos' }, dia: 'Coze a cenoura, a massa e o feijão na mesma panela.', m: 25 },
+    'massa-frango-brocolos': { c: { 'Brócolos': 'em raminhos' }, dia: 'Coze a massa com os brócolos e aloura o frango.', m: 25 },
+    'pescada-forno-brocolos': { c: { 'Brócolos': 'em raminhos' }, dia: 'Leva a pescada ao forno e coze as batatas e os brócolos.', m: 35 },
     'pescada-cozida': { c: { Cenoura: 'em rodelas', 'Brócolos': 'em raminhos' }, dia: 'Descasca as batatas e coze tudo na mesma panela.', m: 30 },
     'bolonhesa-lentilhas': { p: [{ n: 'Molho de lentilhas e tomate', min: 30, bb: 1, c: { Cebola: 'picada', Cenoura: 'ralada' }, faz: 'Refoga a cebola e a cenoura. Junta as lentilhas, o tomate e a água e coze 20 minutos em lume brando.' }], dia: 'Coze o esparguete e aquece o molho.', m: 15 },
     'arroz-frango': { p: [{ n: 'Frango cozido e desfiado, com o caldo', min: 25, cru: 1, bb: 1, c: { Cenoura: 'em cubos' }, faz: 'Coze o frango com a cenoura em água sem sal, 20 minutos. Desfia-o e guarda também o caldo.' }], c: { Cebola: 'picada', 'Brócolos': 'em raminhos' }, dia: 'Refoga a cebola, coze o arroz no caldo e junta os brócolos e o frango.', m: 25 },
@@ -119,7 +124,7 @@ const criaPreparar = ({ semAc, min1, mai1, lig, esc, slug, de, mais, dif, hoje, 
     [...dias, mais(dias[6], 1)].forEach(d => (ementa(d)?.refs || []).forEach(x => {
       const poe = (m, l, sem) => { const c = l.filter(a => !NODIA.includes(a) || a === 'batata' || a === 'tomate'); if (l.length) (tira[x.d + '_' + m] ??= []).push({ d, tem: c.length > 0, sem: sem.filter(a => !['arroz', 'trigo', 'ovo'].includes(a)) }); };
       poe('sopa', x.sopa, x.semS); poe(x.m, x.main, x.semP);
-      if (dias.includes(d)) x.junta.filter(a => !NODIA.includes(a)).forEach(a => (junta[a] ??= new Set()).add(d));
+      if (dias.includes(d)) aParte(x).filter(a => !NODIA.includes(a)).forEach(a => (junta[a] ??= new Set()).add(d));
     }));
     return { tira, junta };
   }

@@ -10,8 +10,8 @@ App em português para planear as refeições da semana e, ao lado de cada dia, 
 - As receitas podem minimizar-se para uma barra fina, para o calendário ficar maior.
 - Etiquetas por tipo de prato: carne a laranja, peixe a azul, aves a amarelo, vegetariano a verde e sopa a roxo.
 - Todos os jantares têm sopa, além do prato. Cada panela sugerida dá para dois jantares seguidos e entra na lista de compras.
-- O bebé come a mesma sopa e o mesmo prato da família, no mesmo dia, sem o que ainda não provou nem o que não pode comer. A linha dele diz "Igual ao jantar" ou o que fica de fora.
-- As sugestões da semana preferem pratos que o bebé possa comer quase inteiros. Os alergénios entram um de cada vez, de dia e à parte.
+- O bebé come a mesma sopa e o mesmo prato da família, no mesmo dia. O que ele ainda não come troca-se por outra coisa do mesmo papel (lentilhas em vez de frango, batata em vez de arroz), tirada da panela da sopa ou do jantar da véspera. A linha dele diz "Igual ao jantar" ou o que muda.
+- As sugestões da semana partem do que o bebé já come e do que vai estrear nesse dia. Numa semana já guardada, "Trocas para o bebé" mostra que jantares lhe servem pouco e o que pôr no lugar; só muda o que se marcar. Os alergénios entram um de cada vez, de dia e à parte.
 - Antes do primeiro dia, a linha do bebé diz só leite. Depois, o que é novo em cada dia aparece num bloco cheio, a vermelho se for alergénio, e o que ele já come em etiquetas discretas.
 - Lista dos ingredientes que o bebé já provou, com a data e como correu. Cresce com cada registo.
 - Receitas próprias, escritas à mão ou coladas em texto. A app procura sal, açúcar, mel, processados, alergénios e risco de engasgamento, e só as usa para o bebé depois de confirmadas.

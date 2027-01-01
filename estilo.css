@@ -516,3 +516,5 @@ dialog::backdrop{background:#180a2899}
 .porta .mau{color:var(--mau);font-weight:600;min-height:1.5em}.porta .b.p{min-height:52px;font-size:17px}
 .opc .b{min-height:52px}.fb>p.mau{color:var(--mau)}
 .fa-d+.fa-d{padding-top:24px}
+/* Como é que o bebé come um prato, na lista de escolher e nas trocas */
+.cartao small.bbs,.esc1 small.bbs{display:block;font-weight:700;color:var(--cen)}
